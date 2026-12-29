@@ -79,6 +79,14 @@ ul{list-style:none}li{padding:4px 0;border-bottom:1px solid var(--line);cursor:p
   </div>
 
   <section>
+    <h2>Combate na Arena</h2>
+    <label>HP inicial <input type="number" id="max" value="100" style="width:90px"></label>
+    <div id="combat"></div>
+    <div class="row"><select id="move" class="grow"></select><input type="number" id="dmg" value="20" style="width:80px" aria-label="Dano"><button id="doMove">Golpe do turno</button></div>
+    <div class="row"><input id="dlg" class="grow" placeholder="Texto na caixa da Arena"><button id="say">Mostrar</button></div>
+  </section>
+
+  <section>
     <h2>Chaveamento</h2>
     <div class="bracket" id="bracket"></div>
     <div class="row"><button id="exp">Exportar JSON</button><button id="imp">Importar JSON</button><button id="reset" class="bad">Resetar torneio</button><input id="file" type="file" accept=".json" hidden></div>
@@ -86,7 +94,7 @@ ul{list-style:none}li{padding:4px 0;border-bottom:1px solid var(--line);cursor:p
 </main>
 
 <script>
-const DEFAULT_ID='autistos-torneio-2-hub', KEY='aa2-t3-admin', TBD='A definir';
+const DEFAULT_ID='autistosadventure-migph', KEY='aa2-t3-admin', TBD='A definir';
 const FORCE_CO=new URLSearchParams(location.search).has('co');
 let CO=FORCE_CO;
 const SENHA='autistoscontrole';
@@ -110,12 +118,14 @@ const PRESETS={
  'Pepsi':'🥤 Intervalo oficial: alguém sacou uma Pepsi.'
 };
 const SFX={hit:'💥 Soco',boom:'💣 Explosão',powerup:'⚡ Henshin',ko:'🔔 K.O.',fanfare:'🏆 Vitória',glitch:'📺 Glitch/AM'};
-const fresh=()=>({w:{},message:'Quartas de Final: aguardando início...',hist:[],fight:null,room:DEFAULT_ID,vol:.6});
+const fresh=()=>({w:{},message:'Quartas de Final: aguardando início...',hist:[],fight:null,queue:[],room:DEFAULT_ID,vol:.6});
 
 let S=fresh(), peer=null, conns=[], timer=null, tries=0, opened=false, ac=null, logs=[];
 try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
 const urlRoom=new URLSearchParams(location.search).get('room');
-if(urlRoom) S.room=urlRoom;
+S.room=urlRoom||DEFAULT_ID;
+if(S.fight&&!S.fight.hp) S.fight=null;
+S.queue=S.queue||[];
 
 function log(t){
   logs.push(`[${new Date().toLocaleTimeString('pt-BR')}] ${t}`);
@@ -172,10 +182,11 @@ function start(){
     c.on('open',()=>{
       conns.push(c);
       send(stateMsg(),c);
-      if(S.fight) send({type:'arena',fight:S.fight},c);
+      send({type:'arena',fight:S.fight},c);
       note('Peer conectado');
     });
     c.on('data',d=>{
+      if(d&&d.type==='action') return receive(d);
       if(!d||d.type!=='co'||d.key!==SENHA)return;
       c.admin=true;
       if(d.S&&d.S.w&&Array.isArray(d.S.hist)){Object.assign(S,d.S);publish()}
@@ -186,7 +197,7 @@ function start(){
     c.on('error',e=>note('Erro no peer: '+e.message));
   });
 }
-const shared=()=>({w:S.w,message:S.message,hist:S.hist,fight:S.fight});
+const shared=()=>({w:S.w,message:S.message,hist:S.hist,fight:S.fight,queue:S.queue});
 function toHost(extra){
   if(!host||!host.open) return note('Sem conexão com o host: ação não enviada');
   host.send({type:'co',key:SENHA,...extra});
@@ -227,7 +238,7 @@ function publish(msg){
   }
   render(); save();
   if(CO) return toHost({S:shared()});
-  send(stateMsg()); syncCo();
+  send(stateMsg()); send({type:'arena',fight:S.fight}); syncCo();
 }
 function sendMsg(){
   const t=$('msg').value.trim();
@@ -242,6 +253,7 @@ function setWinner(m,name){
   sfx('fanfare');
 }
 function render(){
+  renderCombat();
   const all=bracket(), box=$('bracket');
   box.textContent='';
   [[0,4],[4,6],[6,7]].forEach(([i,j],r)=>{
@@ -279,10 +291,80 @@ function loadFight(){
   const v=$('fight').value;
   const m=v==='custom'?{id:'X',a:$('ca').value.trim(),b:$('cb').value.trim()}:bracket().find(x=>x.id===v);
   if(!m||!m.a||!m.b||m.a===TBD||m.b===TBD) return alert('Escolha os dois lutadores.');
-  S.fight={id:m.id,a:m.a,b:m.b};
-  send({type:'arena',fight:S.fight});
+  S.fight=newFight(m.id,m.a,m.b);
+  S.queue=[];
   publish(`⚔️ AGORA NA ARENA: ${m.a} vs ${m.b}!`);
   sfx('powerup');
+}
+function newFight(id,a,b){
+  const max=Math.max(1,+$('max').value||100);
+  return {id,a,b,phase:{Q:'Quartas de Final',S:'Semifinal',F:'Final'}[id[0]]||'Luta extra',max,hp:[max,max],turn:0,log:`* ${a} vs ${b}! A batalha começou.`,locked:false,winner:'',seq:Date.now()};
+}
+function commit(){S.fight.seq=Date.now();publish()}
+function win(i){
+  const f=S.fight;
+  f.winner=[f.a,f.b][i];
+  if(bracket().some(m=>m.id===f.id)){S.w[f.id]=f.winner;S.message=`🏆 ${f.winner} venceu ${f.id}!`}
+  S.queue=[];
+  sfx('fanfare');
+}
+function hit(i,v){
+  const f=S.fight;
+  f.hp[i]=Math.max(0,Math.min(f.max,f.hp[i]-v));
+  if(!f.hp[i]) win(1-i);
+}
+function receive(d){
+  const f=S.fight, i=d.side;
+  if(!f||f.locked||f.winner||d.id!==f.id||(i!==0&&i!==1))return;
+  if(d.action!=='DODGE'&&(!ACTIONS[d.action]||i!==f.turn))return;
+  S.queue=[...S.queue.filter(q=>q.side!==i),{side:i,action:d.action,hits:Math.max(0,Math.min(8,d.hits|0))}];
+  publish();
+}
+function approve(q){
+  const f=S.fight, me=[f.a,f.b][q.side];
+  S.queue=S.queue.filter(x=>x!==q);
+  if(q.action==='DODGE'){f.log=`* ${me} levou ${q.hits} acerto(s): -${q.hits*5} HP.`;hit(q.side,q.hits*5)}
+  else{
+    const dmg=10+Math.floor(Math.random()*26);
+    f.log=ACTIONS[q.action](me,dmg);
+    f.turn=1-q.side;
+    if(q.action==='FIGHT'){sfx('hit');hit(1-q.side,dmg)}
+    if(q.action==='ITEM') hit(q.side,-20);
+  }
+  commit();
+}
+const ACTIONS={
+  FIGHT:(n,d)=>`* ${n} atacou e causou ${d} de dano!`,
+  ACT:n=>`* ${n} elevou a Aura/Ego!`,
+  ITEM:n=>`* ${n} tomou uma Pepsi (+20 HP).`,
+  MERCY:n=>`* ${n} tentou poupar. O torneio não deixa.`
+};
+function renderCombat(){
+  const f=S.fight, box=$('combat');
+  box.textContent='';
+  if(!f) return box.append('Carregue uma luta.');
+  [f.a,f.b].forEach((n,i)=>{
+    const r=el('div','',null,'row'), hp=el('input','');
+    hp.type='number'; hp.value=f.hp[i]; hp.style.width='80px';
+    hp.onchange=()=>{hit(i,f.hp[i]-(+hp.value||0));commit()};
+    r.append(el('b',`${f.turn===i?'❤ ':''}${n}`,null,'grow'),hp,
+      el('button','-10',()=>{hit(i,10);commit()}),
+      el('button','+20',()=>{hit(i,-20);commit()}),
+      el('button','Desvio',()=>{f.box={seq:Date.now(),side:i};commit()}),
+      el('button','Vence',()=>{win(i);commit()}));
+    box.append(r);
+  });
+  const r=el('div','',null,'row');
+  r.append(el('button','Passar turno',()=>{f.turn=1-f.turn;commit()}),
+    el('button',f.locked?'Liberar comandos':'Travar comandos',()=>{f.locked=!f.locked;S.queue=[];commit()}));
+  box.append(r);
+  S.queue.forEach(q=>{
+    const r=el('div','',null,'row');
+    r.append(el('span',`Pedido de ${[f.a,f.b][q.side]}: ${q.action}${q.action==='DODGE'?` (${q.hits} acertos)`:''}`,null,'grow'),
+      el('button','Aprovar',()=>approve(q),'go'),
+      el('button','Recusar',()=>{S.queue=S.queue.filter(x=>x!==q);commit()}));
+    box.append(r);
+  });
 }
 
 function tone(type,f1,f2,start,dur,gain=.3){
@@ -336,7 +418,20 @@ Object.entries(SFX).forEach(([k,n])=>$('sfx').append(el('button',n,()=>sfx(k))))
 $('vol').oninput=e=>{S.vol=+e.target.value;save()};
 $('fight').onchange=e=>$('custom').hidden=e.target.value!=='custom';
 $('load').onclick=loadFight;
-$('resetHp').onclick=()=>S.fight?send({type:'arena',fight:S.fight}):alert('Carregue uma luta primeiro.');
+$('resetHp').onclick=()=>{
+  if(!S.fight) return alert('Carregue uma luta primeiro.');
+  S.fight=newFight(S.fight.id,S.fight.a,S.fight.b); S.queue=[]; publish();
+};
+$('move').append(...['Build Driver','Hazard Trigger','Sclash Driver','Twin Breaker','Hyper Decadriver','Evol Driver','Alt+F4','Bonzi Buddy','Protegent','Felca','Sonic.exe','Backrooms','TTT','Evolt','Pedro 3','AM'].map(n=>new Option(n)));
+$('doMove').onclick=()=>{
+  const f=S.fight;
+  if(!f||f.winner)return;
+  const i=1-f.turn, v=+$('dmg').value||0, n=$('move').value;
+  f.fx={name:n,seq:Date.now()};
+  f.log=`* ${[f.a,f.b][f.turn]} usou ${n}! ${v} de dano.`;
+  f.turn=i; hit(i,v); commit();
+};
+$('say').onclick=()=>{if(S.fight){S.fight.log='* '+$('dlg').value;commit()}};
 $('setRoom').onclick=()=>setRoom($('room').value);
 $('newRoom').onclick=()=>setRoom('aa2-'+Math.random().toString(36).slice(2,8));
 $('sync').onclick=()=>CO?toHost():send(stateMsg());
@@ -358,7 +453,6 @@ $('file').onchange=async e=>{
     S={...fresh(),...d,room:S.room};
     $('vol').value=S.vol;
     publish();
-    if(S.fight) send({type:'arena',fight:S.fight});
   }catch(err){alert('Falha ao importar: '+err.message)}
   e.target.value='';
 };
@@ -367,6 +461,7 @@ $('reset').onclick=()=>{
   S={...fresh(),room:S.room,vol:S.vol};
   publish();
 };
+setInterval(()=>{if(!CO)conns.forEach(c=>c.open&&c.send({type:'ping'}))},4000);
 addEventListener('beforeunload',()=>{if(peer)peer.destroy()});
 </script>
 </body>
