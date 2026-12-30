@@ -7,775 +7,148 @@
 <title>Admin — Autistos Adventure 2 · Temporada 3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
-  :root {
-    --bg: #100e1a;
-    --bg-elevated: #181428;
-    --card: #1b182c;
-    --card-hover: #24203a;
-    --border: #39335a;
-    --border-focus: #4de1ff;
-    --text: #eeeaff;
-    --text-dim: #a49dc4;
-    --gold: #ffd23f;
-    --gold-dim: #e6bd36;
-    --cyan: #4de1ff;
-    --cyan-dim: #22d3ee;
-    --green: #4ade80;
-    --red: #ff4d6d;
-    --purple: #c084fc;
-    --orange: #fb923c;
-    --shadow: 0 0 0 1px var(--border), 0 8px 32px rgba(0,0,0,0.4);
-    --shadow-glow: 0 0 0 1px var(--border), 0 0 24px rgba(77,225,255,0.15), 0 8px 32px rgba(0,0,0,0.4);
-    --shadow-gold: 0 0 0 1px var(--border), 0 0 24px rgba(255,210,63,0.15), 0 8px 32px rgba(0,0,0,0.4);
-    --radius: 14px;
-    --radius-sm: 10px;
-    --radius-lg: 18px;
-    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    --sidebar-w: 280px;
+  :root{
+    --bg:#100e1a;--bg-elevated:#181428;--card:#1b182c;--card-hover:#24203a;
+    --border:#39335a;--border-focus:#4de1ff;--text:#eeeaff;--text-dim:#a49dc4;
+    --gold:#ffd23f;--gold-dim:#e6bd36;--cyan:#4de1ff;--green:#4ade80;--red:#ff4d6d;--purple:#c084fc;--orange:#fb923c;
+    --shadow:0 0 0 1px var(--border),0 4px 16px rgba(0,0,0,.4);--shadow-glow:0 0 0 1px var(--border),0 0 16px rgba(77,225,255,.12),0 4px 16px rgba(0,0,0,.4);
+    --radius:12px;--radius-sm:8px;--transition:.15s cubic-bezier(.4,0,.2,1);--sidebar-w:260px;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { font-size: 15px; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Space Grotesk', system-ui, sans-serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background:
-      radial-gradient(ellipse 60% 40% at 0% 0%, rgba(77,225,255,0.06) 0%, transparent 50%),
-      radial-gradient(ellipse 50% 30% at 100% 100%, rgba(192,132,252,0.05) 0%, transparent 50%),
-      radial-gradient(ellipse 40% 60% at 100% 0%, rgba(255,210,63,0.04) 0%, transparent 50%);
-    pointer-events: none;
-    z-index: -1;
-  }
-
-  /* Login Screen */
-  #login {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-  }
-
-  .login-card {
-    width: 100%;
-    max-width: 400px;
-    background: linear-gradient(135deg, var(--card) 0%, var(--bg-elevated) 100%);
-    border: 2px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: clamp(28px, 5vw, 40px);
-    box-shadow: var(--shadow);
-    animation: fadeSlideUp 0.5s var(--transition);
-  }
-
-  @keyframes fadeSlideUp {
-    from { opacity: 0; transform: translateY(24px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .login-header {
-    text-align: center;
-    margin-bottom: 28px;
-  }
-
-  .login-icon {
-    width: 64px;
-    height: 64px;
-    margin: 0 auto 16px;
-    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dim) 100%);
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 30px;
-    box-shadow: 0 0 32px rgba(255,210,63,0.3);
-  }
-
-  .login-header h1 {
-    font-family: 'Orbitron', monospace;
-    font-weight: 900;
-    font-size: 1.5rem;
-    background: linear-gradient(135deg, var(--gold) 0%, var(--cyan) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    letter-spacing: 0.05em;
-  }
-
-  .login-header p { color: var(--text-dim); font-size: 0.9rem; margin-top: 6px; }
-
-  .form-group { margin-bottom: 18px; }
-  .form-group label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-dim); margin-bottom: 8px; }
-
-  input[type="password"], input[type="text"], select, textarea {
-    width: 100%;
-    background: #0b0a13;
-    border: 2px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 12px 14px;
-    color: var(--text);
-    font-family: inherit;
-    font-size: 1rem;
-    transition: var(--transition);
-  }
-
-  input:focus, select:focus, textarea:focus {
-    outline: none;
-    border-color: var(--border-focus);
-    box-shadow: 0 0 0 3px rgba(77,225,255,0.15);
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px 20px;
-    border-radius: var(--radius-sm);
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 600;
-    font-size: 0.95rem;
-    cursor: pointer;
-    border: 2px solid transparent;
-    transition: var(--transition);
-    text-decoration: none;
-  }
-
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-
-  .btn-primary {
-    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dim) 100%);
-    color: #17120a;
-    border-color: var(--gold);
-    box-shadow: 0 4px 20px rgba(255,210,63,0.3);
-  }
-  .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(255,210,63,0.4); }
-
-  .btn-secondary {
-    background: var(--card);
-    color: var(--text);
-    border-color: var(--border);
-  }
-  .btn-secondary:hover:not(:disabled) { border-color: var(--gold); background: var(--card-hover); }
-
-  .btn-danger {
-    background: linear-gradient(135deg, var(--red) 0%, #e03e5a 100%);
-    color: #fff;
-    border-color: var(--red);
-    box-shadow: 0 4px 20px rgba(255,77,109,0.3);
-  }
-  .btn-danger:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(255,77,109,0.4); }
-
-  .btn-ghost {
-    background: transparent;
-    color: var(--text);
-    border-color: transparent;
-    padding: 8px 12px;
-  }
-  .btn-ghost:hover { background: var(--card); border-color: var(--border); }
-
-  .btn-sm { padding: 8px 14px; font-size: 0.85rem; }
-
-  .btn-full { width: 100%; }
-
-  .form-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .form-row .grow { flex: 1; min-width: 140px; }
-
-  .checkbox-row { display: flex; align-items: center; gap: 10px; }
-  .checkbox-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--gold); cursor: pointer; }
-  .checkbox-row label { font-size: 0.9rem; color: var(--text-dim); cursor: pointer; }
-
-  .error-msg { color: var(--red); font-size: 0.85rem; min-height: 20px; margin-top: 10px; }
-  .login-hint { font-size: 0.75rem; color: var(--text-dim); margin-top: 16px; text-align: center; line-height: 1.5; }
-
-  /* Main App Layout */
-  #app { display: flex; flex: 1; }
-  #app.hidden { display: none !important; }
-
-  /* Sidebar */
-  aside {
-    width: var(--sidebar-w);
-    min-width: var(--sidebar-w);
-    background: linear-gradient(180deg, var(--card) 0%, var(--bg-elevated) 100%);
-    border-right: 1px solid var(--border);
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    overflow-y: auto;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-  }
-
-  .sidebar-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 4px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 8px;
-  }
-
-  .sidebar-title {
-    font-family: 'Orbitron', monospace;
-    font-weight: 700;
-    font-size: 1rem;
-    color: var(--gold);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .sidebar-title::before { content: '⚙'; font-size: 1.2em; }
-
-  .connection-status {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    font-size: 0.8rem;
-  }
-
-  .status-dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--text-dim);
-    transition: var(--transition);
-  }
-  .status-dot.online { background: var(--green); box-shadow: 0 0 10px var(--green); }
-  .status-dot.connecting { background: var(--orange); box-shadow: 0 0 10px var(--orange); animation: blink 1.5s ease-in-out infinite; }
-  .status-dot.offline { background: var(--red); box-shadow: 0 0 10px var(--red); animation: blink 1s ease-in-out infinite; }
-  @keyframes blink { 50% { opacity: 0.4; } }
-
-  .room-display {
-    font-family: 'Orbitron', monospace;
-    font-size: 0.7rem;
-    color: var(--gold);
-    background: rgba(255,210,63,0.1);
-    padding: 4px 10px;
-    border-radius: 16px;
-    border: 1px solid rgba(255,210,63,0.3);
-    word-break: break-all;
-  }
-
-  .nav-section { margin-top: 8px; }
-  .nav-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-dim); margin-bottom: 8px; padding: 0 4px; }
-  .nav-btn {
-    width: 100%;
-    justify-content: flex-start;
-    padding: 12px 14px;
-    border-radius: var(--radius-sm);
-    font-size: 0.9rem;
-    text-align: left;
-    background: transparent;
-    border: 1px solid transparent;
-    color: var(--text-dim);
-  }
-  .nav-btn:hover { background: var(--card-hover); border-color: var(--border); color: var(--text); }
-  .nav-btn.active { background: rgba(77,225,255,0.1); border-color: var(--cyan); color: var(--cyan); }
-  .nav-btn .badge { margin-left: auto; font-size: 0.7rem; padding: 2px 8px; border-radius: 12px; background: rgba(255,210,63,0.2); color: var(--gold); border: 1px solid rgba(255,210,63,0.3); }
-
-  .sidebar-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); }
-  .version-info { font-size: 0.7rem; color: var(--text-dim); text-align: center; }
-
-  /* Main Content */
-  main {
-    flex: 1;
-    padding: clamp(16px, 3vw, 32px);
-    overflow-y: auto;
-    max-width: calc(100vw - var(--sidebar-w));
-  }
-
-  .page { display: none; animation: fadeIn 0.3s var(--transition); }
-  .page.active { display: block; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-
-  .page-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 24px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .page-title {
-    font-family: 'Orbitron', monospace;
-    font-weight: 700;
-    font-size: clamp(1.3rem, 3vw, 1.8rem);
-    background: linear-gradient(135deg, var(--gold) 0%, var(--cyan) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .page-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-
-  /* Cards / Sections */
-  .card {
-    background: linear-gradient(135deg, var(--card) 0%, var(--bg-elevated) 100%);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: clamp(16px, 3vw, 24px);
-    margin-bottom: 20px;
-    box-shadow: var(--shadow);
-    transition: var(--transition);
-  }
-  .card:hover { border-color: rgba(77,225,255,0.3); }
-
-  .card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 16px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .card-title {
-    font-family: 'Orbitron', monospace;
-    font-weight: 700;
-    font-size: 1.1rem;
-    color: var(--cyan);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .card-title::before { content: '◆'; color: var(--gold); }
-
-  /* Grid Layout */
-  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  @media (max-width: 1024px) { .grid-3 { grid-template-columns: 1fr; } .grid-2 { grid-template-columns: 1fr; } }
-
-  /* Form Elements */
-  .field { margin-bottom: 14px; }
-  .field-label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-dim); margin-bottom: 6px; }
-  .field-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .field-row > * { flex: 1; min-width: 120px; }
-
-  select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a49dc4' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 40px; }
-
-  .range-row { display: flex; align-items: center; gap: 12px; }
-  .range-row label { min-width: 80px; font-size: 0.85rem; color: var(--text-dim); }
-  .range-row input[type="range"] { flex: 1; accent-color: var(--gold); }
-  .range-row output { min-width: 40px; text-align: right; font-family: 'Orbitron', monospace; font-size: 0.85rem; color: var(--gold); }
-
-  /* Preset Buttons */
-  .preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
-  .preset-btn {
-    padding: 12px 16px;
-    border-radius: var(--radius-sm);
-    font-size: 0.85rem;
-    font-weight: 500;
-    text-align: left;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    color: var(--text);
-    cursor: pointer;
-    transition: var(--transition);
-  }
-  .preset-btn:hover { border-color: var(--gold); background: var(--card-hover); transform: translateY(-1px); }
-
-  /* Soundboard */
-  .sfx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
-  .sfx-btn {
-    padding: 14px 16px;
-    border-radius: var(--radius-sm);
-    font-size: 0.9rem;
-    font-weight: 600;
-    background: linear-gradient(135deg, var(--card) 0%, var(--bg-elevated) 100%);
-    border: 2px solid var(--border);
-    color: var(--text);
-    cursor: pointer;
-    transition: var(--transition);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-  }
-  .sfx-btn:hover { border-color: var(--purple); background: var(--card-hover); transform: translateY(-2px); }
-  .sfx-btn:active { transform: scale(0.98); }
-  .sfx-btn[data-sfx="hit"]:hover { border-color: var(--orange); box-shadow: 0 0 16px rgba(251,146,60,0.3); }
-  .sfx-btn[data-sfx="boom"]:hover { border-color: var(--red); box-shadow: 0 0 16px rgba(255,77,109,0.3); }
-  .sfx-btn[data-sfx="powerup"]:hover { border-color: var(--purple); box-shadow: 0 0 16px rgba(192,132,252,0.3); }
-  .sfx-btn[data-sfx="ko"]:hover,
-  .sfx-btn[data-sfx="fanfare"]:hover { border-color: var(--gold); box-shadow: 0 0 16px rgba(255,210,63,0.3); }
-  .sfx-btn[data-sfx="glitch"]:hover { border-color: var(--purple); box-shadow: 0 0 16px rgba(192,132,252,0.3); }
-
-  /* Bracket Visual */
-  .bracket-visual {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-  }
-  @media (max-width: 900px) { .bracket-visual { grid-template-columns: 1fr; } }
-
-  .bracket-round {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .round-label {
-    font-family: 'Orbitron', monospace;
-    font-weight: 700;
-    font-size: 0.85rem;
-    color: var(--gold);
-    text-align: center;
-    padding: 8px;
-    background: rgba(255,210,63,0.1);
-    border: 1px solid rgba(255,210,63,0.3);
-    border-radius: var(--radius-sm);
-  }
-
-  .bracket-match {
-    background: #0b0a13;
-    border-left: 4px solid var(--cyan);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    padding: 14px;
-    display: grid;
-    gap: 10px;
-    transition: var(--transition);
-  }
-  .bracket-match:hover { background: #121020; }
-  .bracket-match.semi { border-left-color: var(--purple); }
-  .bracket-match.final { border-left-color: var(--gold); }
-
-  .match-header-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .match-id-label {
-    font-family: 'Orbitron', monospace;
-    font-weight: 700;
-    font-size: 0.9rem;
-    color: var(--cyan);
-  }
-  .bracket-match.semi .match-id-label { color: var(--purple); }
-  .bracket-match.final .match-id-label { color: var(--gold); }
-
-  .match-clear-btn {
-    padding: 4px 10px;
-    font-size: 0.7rem;
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text-dim);
-    border-radius: 6px;
-    cursor: pointer;
-    transition: var(--transition);
-  }
-  .match-clear-btn:hover { border-color: var(--red); color: var(--red); }
-
-  .match-fighters {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .fighter-slot {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    min-width: 0;
-  }
-  .fighter-slot.right { align-items: flex-end; }
-
-  .fighter-name-btn {
-    width: 100%;
-    text-align: left;
-    padding: 10px 12px;
-    border-radius: var(--radius-sm);
-    font-family: inherit;
-    font-weight: 600;
-    font-size: 0.95rem;
-    background: var(--card);
-    border: 2px solid var(--border);
-    color: var(--text);
-    cursor: pointer;
-    transition: var(--transition);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .fighter-slot.right .fighter-name-btn { text-align: right; }
-  .fighter-name-btn:hover { border-color: var(--gold); background: var(--card-hover); }
-  .fighter-name-btn.winner {
-    background: linear-gradient(135deg, rgba(255,210,63,0.2) 0%, rgba(255,210,63,0.05) 100%);
-    border-color: var(--gold);
-    color: var(--gold);
-  }
-  .fighter-name-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  .fighter-player { font-size: 0.75rem; color: var(--text-dim); font-style: italic; }
-
-  .vs-center {
-    font-family: 'Orbitron', monospace;
-    font-weight: 700;
-    font-size: 1rem;
-    color: var(--text-dim);
-    text-shadow: 0 0 12px rgba(255,210,63,0.3);
-    animation: vsPulse 2s ease-in-out infinite;
-  }
-
-  .match-winner-display {
-    text-align: center;
-    padding-top: 6px;
-    border-top: 1px dashed var(--border);
-  }
-  .winner-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    background: linear-gradient(135deg, rgba(34,197,94,0.2) 0%, rgba(34,197,94,0.1) 100%);
-    border: 1px solid rgba(34,197,94,0.4);
-    border-radius: var(--radius-sm);
-    color: var(--green);
-    font-weight: 600;
-    font-size: 0.85rem;
-  }
-
-  /* Combat UI */
-  .combat-fighter {
-    background: var(--bg-elevated);
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
-    margin-bottom: 12px;
-    transition: var(--transition);
-  }
-  .combat-fighter.active-turn {
-    border-color: var(--gold);
-    box-shadow: 0 0 0 1px var(--gold), 0 0 24px rgba(255,210,63,0.15);
-  }
-
-  .combat-fighter-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-
-  .combat-fighter-name {
-    font-weight: 600;
-    font-size: 1.1rem;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .turn-indicator { color: var(--gold); font-family: 'Orbitron', monospace; font-size: 1.2rem; animation: pulse 1.5s ease-in-out infinite; }
-  @keyframes pulse { 50% { opacity: 0.5; } }
-
-  .hp-bar-container { display: flex; align-items: center; gap: 12px; }
-  .hp-bar { flex: 1; height: 18px; background: #1a0a0a; border: 2px solid #331111; border-radius: 9px; overflow: hidden; }
-  .hp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--red) 0%, #ff6b6b 100%); border-radius: 7px; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
-  .hp-text { font-family: 'Orbitron', monospace; font-size: 0.9rem; color: var(--gold); min-width: 80px; text-align: right; }
-
-  .combat-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-  .combat-action-btn {
-    flex: 1;
-    min-width: 100px;
-    padding: 10px 16px;
-    border-radius: var(--radius-sm);
-    font-weight: 600;
-    font-size: 0.85rem;
-    background: var(--card);
-    border: 2px solid var(--border);
-    color: var(--text);
-    cursor: pointer;
-    transition: var(--transition);
-  }
-  .combat-action-btn:hover:not(:disabled) { border-color: var(--gold); background: var(--card-hover); }
-  .combat-action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-  .queue-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-  .queue-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 16px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    animation: slideIn 0.3s var(--transition);
-  }
-  @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
-  .queue-info { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
-  .queue-fighter { font-weight: 600; color: var(--cyan); }
-  .queue-action { font-family: 'Orbitron', monospace; font-size: 0.8rem; color: var(--gold); background: rgba(255,210,63,0.1); padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,210,63,0.3); }
-  .queue-actions { display: flex; gap: 8px; }
-  .queue-btn { padding: 8px 14px; font-size: 0.8rem; border-radius: 8px; }
-  .queue-btn.approve { background: linear-gradient(135deg, var(--green) 0%, #22c55e 100%); color: #fff; border: none; }
-  .queue-btn.reject { background: var(--card); border-color: var(--red); color: var(--red); }
-
-  /* Log / History */
-  .log-container {
-    max-height: 220px;
-    overflow-y: auto;
-    background: #0b0a13;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 12px;
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
-    font-size: 0.8rem;
-    line-height: 1.6;
-  }
-  .log-entry { padding: 4px 0; border-bottom: 1px solid var(--border); cursor: pointer; transition: var(--transition); }
-  .log-entry:hover { background: var(--card); color: var(--gold); }
-  .log-entry:last-child { border-bottom: none; }
-  .log-time { color: var(--text-dim); margin-right: 10px; }
-  .log-message { color: var(--text); }
-
-  /* Modal */
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    z-index: 1000;
-    opacity: 0;
-    visibility: hidden;
-    transition: var(--transition);
-  }
-  .modal-overlay.visible { opacity: 1; visibility: visible; }
-  .modal {
-    width: 100%;
-    max-width: 420px;
-    background: linear-gradient(135deg, var(--card) 0%, var(--bg-elevated) 100%);
-    border: 2px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 24px;
-    box-shadow: var(--shadow);
-    transform: scale(0.95);
-    transition: var(--transition);
-  }
-  .modal-overlay.visible .modal { transform: scale(1); }
-  .modal-title { font-family: 'Orbitron', monospace; font-weight: 700; font-size: 1.2rem; color: var(--gold); margin-bottom: 20px; text-align: center; }
-  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
-
-  /* Toast Notifications */
-  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
-  .toast {
-    padding: 14px 20px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    font-size: 0.9rem;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    box-shadow: var(--shadow);
-    transform: translateX(400px);
-    opacity: 0;
-    animation: toastIn 0.3s var(--transition) forwards;
-  }
-  @keyframes toastIn { to { transform: translateX(0); opacity: 1; } }
-  .toast.success { border-left: 4px solid var(--green); }
-  .toast.error { border-left: 4px solid var(--red); }
-  .toast.info { border-left: 4px solid var(--cyan); }
-  .toast.warning { border-left: 4px solid var(--gold); }
-
-  /* TTS Voice Select */
-  .voice-select-wrapper { position: relative; }
-  .voice-select-wrapper select { width: 100%; }
-
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-track { background: var(--bg); }
-  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
-
-  /* Mobile Sidebar Toggle */
-  .sidebar-toggle { display: none; position: fixed; top: 16px; left: 16px; z-index: 100; padding: 12px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); cursor: pointer; box-shadow: var(--shadow); }
-  @media (max-width: 1024px) {
-    .sidebar-toggle { display: flex; }
-    aside { position: fixed; top: 0; left: 0; height: 100vh; z-index: 50; transform: translateX(-100%); transition: var(--transition); box-shadow: var(--shadow); }
-    aside.open { transform: translateX(0); }
-    main { max-width: 100vw; }
-    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 40; }
-    .sidebar-overlay.visible { display: block; }
-  }
-
-  /* Warning Banner */
-  .warn-banner {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 18px;
-    background: linear-gradient(135deg, rgba(255,77,109,0.15) 0%, rgba(255,77,109,0.05) 100%);
-    border: 1px solid rgba(255,77,109,0.3);
-    border-radius: var(--radius);
-    margin-bottom: 20px;
-    animation: fadeSlideUp 0.5s var(--transition);
-  }
-  .warn-icon { font-size: 1.5rem; flex-shrink: 0; }
-  .warn-text { flex: 1; font-weight: 500; font-size: 0.95rem; }
-  .warn-text strong { color: var(--red); }
-
-  /* Empty State */
-  .empty-state { text-align: center; padding: 40px 20px; color: var(--text-dim); }
-  .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
-  .empty-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; color: var(--text); }
-  .empty-desc { font-size: 0.9rem; line-height: 1.5; }
+  @media(prefers-reduced-motion:reduce){*, *::before, *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  *{box-sizing:border-box;margin:0;padding:0}html{font-size:14px}
+  body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 0% 0%,rgba(77,225,255,.05) 0%,transparent 50%),radial-gradient(ellipse 50% 30% at 100% 100%,rgba(192,132,252,.04) 0%,transparent 50%),radial-gradient(ellipse 40% 60% at 100% 0%,rgba(255,210,63,.03) 0%,transparent 50%);pointer-events:none;z-index:-1}
+
+  /* Login */
+  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+  .login-card{width:100%;max-width:380px;background:linear-gradient(135deg,var(--card),var(--bg-elevated));border:2px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .login-icon{width:56px;height:56px;margin:0 auto 12px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 0 24px rgba(255,210,63,.3)}
+  .login-card h1{font-family:Orbitron,monospace;font-weight:900;font-size:1.3rem;background:linear-gradient(135deg,var(--gold),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.04em}
+  .login-card p{color:var(--text-dim);font-size:.85rem;margin-top:4px}
+  .form-group{margin-bottom:14px}
+  .form-group label{display:block;font-size:.8rem;font-weight:500;color:var(--text-dim);margin-bottom:6px}
+  input,select,textarea{width:100%;background:#0b0a13;border:2px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;color:var(--text);font:inherit;font-size:.95rem;transition:var(--transition)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(77,225,255,.12)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:var(--radius-sm);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.9rem;cursor:pointer;border:2px solid transparent;transition:var(--transition);text-decoration:none}
+  .btn:disabled{opacity:.5;cursor:not-allowed}.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold-dim));color:#17120a;border-color:var(--gold);box-shadow:0 2px 12px rgba(255,210,63,.3)}.btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 16px rgba(255,210,63,.4)}
+  .btn-secondary{background:var(--card);color:var(--text);border-color:var(--border)}.btn-secondary:hover:not(:disabled){border-color:var(--gold);background:var(--card-hover)}
+  .btn-danger{background:linear-gradient(135deg,var(--red),#e03e5a);color:#fff;border-color:var(--red);box-shadow:0 2px 12px rgba(255,77,109,.3)}.btn-danger:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 16px rgba(255,77,109,.4)}
+  .btn-ghost{background:transparent;color:var(--text);border-color:transparent;padding:6px 10px}.btn-ghost:hover{background:var(--card);border-color:var(--border)}
+  .btn-sm{padding:6px 12px;font-size:.8rem}.btn-full{width:100%}
+  .form-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.form-row .grow{flex:1;min-width:120px}
+  .checkbox-row{display:flex;align-items:center;gap:8px}.checkbox-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--gold);cursor:pointer}.checkbox-row label{font-size:.85rem;color:var(--text-dim);cursor:pointer}
+  .error-msg{color:var(--red);font-size:.8rem;min-height:18px;margin-top:8px}
+  .login-hint{font-size:.7rem;color:var(--text-dim);margin-top:12px;text-align:center;line-height:1.4}
+
+  /* App Layout */
+  #app{display:flex;flex:1}#app.hidden{display:none!important}
+  .sidebar-toggle{display:none;position:fixed;top:10px;left:10px;z-index:100;padding:10px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);cursor:pointer;box-shadow:var(--shadow)}
+  .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40}
+  @media(max-width:1024px){.sidebar-toggle{display:flex}aside{position:fixed;top:0;left:0;height:100vh;z-index:50;transform:translateX(-100%);transition:var(--transition);box-shadow:var(--shadow)}aside.open{transform:translateX(0)}main{max-width:100vw}.sidebar-overlay.visible{display:block}}
+
+  aside{width:var(--sidebar-w);min-width:var(--sidebar-w);background:linear-gradient(180deg,var(--card),var(--bg-elevated));border-right:1px solid var(--border);padding:12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;position:sticky;top:0;height:100vh}
+  .sidebar-header{display:flex;align-items:center;justify-content:space-between;padding:6px 2px;border-bottom:1px solid var(--border);margin-bottom:6px}
+  .sidebar-title{font-family:Orbitron,monospace;font-weight:700;font-size:.9rem;color:var(--gold);display:flex;align-items:center;gap:6px}.sidebar-title::before{content:'⚙';font-size:1.1em}
+  .connection-status{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.75rem}
+  .status-dot{width:7px;height:7px;border-radius:50%;background:var(--text-dim);transition:var(--transition)}
+  .status-dot.online{background:var(--green);box-shadow:0 0 8px var(--green)}
+  .status-dot.connecting{background:var(--orange);box-shadow:0 0 8px var(--orange);animation:blink 1.5s ease-in-out infinite}
+  .status-dot.offline{background:var(--red);box-shadow:0 0 8px var(--red);animation:blink 1s ease-in-out infinite}
+  @keyframes blink{50%{opacity:.4}}
+  .room-display{font-family:Orbitron,monospace;font-size:.65rem;color:var(--gold);background:rgba(255,210,63,.1);padding:3px 8px;border-radius:12px;border:1px solid rgba(255,210,63,.25);word-break:break-all;cursor:pointer}
+
+  .nav-section{margin-top:6px}.nav-label{font-size:.6rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);margin-bottom:6px;padding:0 2px}
+  .nav-btn{width:100%;justify-content:flex-start;padding:10px 12px;border-radius:var(--radius-sm);font-size:.85rem;text-align:left;background:transparent;border:1px solid transparent;color:var(--text-dim)}
+  .nav-btn:hover{background:var(--card-hover);border-color:var(--border);color:var(--text)}
+  .nav-btn.active{background:rgba(77,225,255,.08);border-color:var(--cyan);color:var(--cyan)}
+
+  .sidebar-footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--border)}
+  .version-info{font-size:.65rem;color:var(--text-dim);text-align:center}
+
+  main{flex:1;padding:clamp(12px,2vw,20px);overflow-y:auto;max-width:calc(100vw - var(--sidebar-w))}
+  .page{display:none;animation:fadeIn .2s var(--transition)}.page.active{display:block}@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .page-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+  .page-title{font-family:Orbitron,monospace;font-weight:700;font-size:clamp(1.1rem,2.5vw,1.5rem);background:linear-gradient(135deg,var(--gold),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .page-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  .card{background:linear-gradient(135deg,var(--card),var(--bg-elevated));border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow);transition:var(--transition)}.card:hover{border-color:rgba(77,225,255,.25)}
+  .card-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+  .card-title{font-family:Orbitron,monospace;font-weight:700;font-size:1rem;color:var(--cyan);display:flex;align-items:center;gap:8px}.card-title::before{content:'◆';color:var(--gold)}
+
+  .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:900px){.grid-3,.grid-2{grid-template-columns:1fr}}
+
+  .field{margin-bottom:10px}.field-label{display:block;font-size:.8rem;font-weight:500;color:var(--text-dim);margin-bottom:4px}
+  .field-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.field-row>*{flex:1;min-width:100px}
+  select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a49dc4' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:36px}
+  .range-row{display:flex;align-items:center;gap:10px}.range-row label{min-width:70px;font-size:.8rem;color:var(--text-dim)}.range-row input[type=range]{flex:1;accent-color:var(--gold)}.range-row output{min-width:36px;text-align:right;font-family:Orbitron,monospace;font-size:.75rem;color:var(--gold)}
+
+  .preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+  .preset-btn{padding:10px 12px;border-radius:var(--radius-sm);font-size:.8rem;font-weight:500;text-align:left;background:var(--bg-elevated);border:1px solid var(--border);color:var(--text);cursor:pointer;transition:var(--transition)}
+  .preset-btn:hover{border-color:var(--gold);background:var(--card-hover);transform:translateY(-1px)}
+
+  .sfx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+  .sfx-btn{padding:12px 14px;border-radius:var(--radius-sm);font-size:.85rem;font-weight:600;background:linear-gradient(135deg,var(--card),var(--bg-elevated));border:2px solid var(--border);color:var(--text);cursor:pointer;transition:var(--transition);display:flex;align-items:center;justify-content:center;gap:6px}
+  .sfx-btn:hover{border-color:var(--purple);background:var(--card-hover);transform:translateY(-1px)}.sfx-btn:active{transform:scale(.98)}
+  .sfx-btn[data-sfx=hit]:hover{border-color:var(--orange);box-shadow:0 0 12px rgba(251,146,60,.25)}
+  .sfx-btn[data-sfx=boom]:hover{border-color:var(--red);box-shadow:0 0 12px rgba(255,77,109,.25)}
+  .sfx-btn[data-sfx=powerup]:hover{border-color:var(--purple);box-shadow:0 0 12px rgba(192,132,252,.25)}
+  .sfx-btn[data-sfx=ko]:hover,.sfx-btn[data-sfx=fanfare]:hover{border-color:var(--gold);box-shadow:0 0 12px rgba(255,210,63,.25)}
+  .sfx-btn[data-sfx=glitch]:hover{border-color:var(--purple);box-shadow:0 0 12px rgba(192,132,252,.25)}
+
+  .bracket-visual{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:850px){.bracket-visual{grid-template-columns:1fr}}
+  .bracket-round{display:flex;flex-direction:column;gap:10px}
+  .round-label{font-family:Orbitron,monospace;font-weight:700;font-size:.8rem;color:var(--gold);text-align:center;padding:6px;background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.2);border-radius:var(--radius-sm)}
+  .bracket-match{background:#0b0a13;border-left:4px solid var(--cyan);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:12px;display:grid;gap:8px;transition:var(--transition)}.bracket-match:hover{background:#121020}
+  .bracket-match.semi{border-left-color:var(--purple)}.bracket-match.final{border-left-color:var(--gold)}
+  .match-header-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .match-id-label{font-family:Orbitron,monospace;font-weight:700;font-size:.85rem;color:var(--cyan)}.bracket-match.semi .match-id-label{color:var(--purple)}.bracket-match.final .match-id-label{color:var(--gold)}
+  .match-clear-btn{padding:3px 8px;font-size:.65rem;background:transparent;border:1px solid var(--border);color:var(--text-dim);border-radius:5px;cursor:pointer;transition:var(--transition)}.match-clear-btn:hover{border-color:var(--red);color:var(--red)}
+  .match-fighters{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+  .fighter-slot{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}.fighter-slot.right{align-items:flex-end}
+  .fighter-name-btn{width:100%;text-align:left;padding:8px 10px;border-radius:var(--radius-sm);font:inherit;font-weight:600;font-size:.9rem;background:var(--card);border:2px solid var(--border);color:var(--text);cursor:pointer;transition:var(--transition);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fighter-slot.right .fighter-name-btn{text-align:right}.fighter-name-btn:hover{border-color:var(--gold);background:var(--card-hover)}.fighter-name-btn.winner{background:linear-gradient(135deg,rgba(255,210,63,.15),rgba(255,210,63,.04));border-color:var(--gold);color:var(--gold)}.fighter-name-btn:disabled{opacity:.5;cursor:not-allowed}
+  .fighter-player{font-size:.7rem;color:var(--text-dim);font-style:italic}
+  .vs-center{font-family:Orbitron,monospace;font-weight:700;font-size:.95rem;color:var(--text-dim);text-shadow:0 0 10px rgba(255,210,63,.25);animation:vsPulse 2s ease-in-out infinite}@keyframes vsPulse{0%,100%{opacity:.5}50%{opacity:1}}
+  .match-winner-display{text-align:center;padding-top:4px;border-top:1px dashed var(--border)}
+  .winner-tag{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:linear-gradient(135deg,rgba(34,197,94,.18),rgba(34,197,94,.08));border:1px solid rgba(34,197,94,.3);border-radius:var(--radius-sm);color:var(--green);font-weight:600;font-size:.8rem}
+
+  .combat-fighter{background:var(--bg-elevated);border:2px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;transition:var(--transition)}.combat-fighter.active-turn{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 16px rgba(255,210,63,.12)}
+  .combat-fighter-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .combat-fighter-name{font-weight:600;font-size:1rem;display:flex;align-items:center;gap:8px}.turn-indicator{color:var(--gold);font-family:Orbitron,monospace;font-size:1.1rem;animation:pulse 1.5s ease-in-out infinite}@keyframes pulse{50%{opacity:.5}}
+  .hp-bar-container{display:flex;align-items:center;gap:10px}.hp-bar{flex:1;height:16px;background:#1a0a0a;border:2px solid #331111;border-radius:8px;overflow:hidden}.hp-bar-fill{height:100%;background:linear-gradient(90deg,var(--red),#ff6b6b);border-radius:6px;transition:width .3s cubic-bezier(.4,0,.2,1)}.hp-text{font-family:Orbitron,monospace;font-size:.8rem;color:var(--gold);min-width:70px;text-align:right}
+  .combat-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.combat-action-btn{flex:1;min-width:90px;padding:8px 12px;border-radius:var(--radius-sm);font-weight:600;font-size:.8rem;background:var(--card);border:2px solid var(--border);color:var(--text);cursor:pointer;transition:var(--transition)}.combat-action-btn:hover:not(:disabled){border-color:var(--gold);background:var(--card-hover)}.combat-action-btn:disabled{opacity:.4;cursor:not-allowed}
+  .queue-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}.queue-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);animation:slideIn .2s var(--transition)}@keyframes slideIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+  .queue-info{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.queue-fighter{font-weight:600;color:var(--cyan)}.queue-action{font-family:Orbitron,monospace;font-size:.7rem;color:var(--gold);background:rgba(255,210,63,.08);padding:3px 8px;border-radius:5px;border:1px solid rgba(255,210,63,.2)}
+  .queue-actions{display:flex;gap:6px}.queue-btn{padding:6px 10px;font-size:.75rem;border-radius:6px}.queue-btn.approve{background:linear-gradient(135deg,var(--green),#22c55e);color:#fff;border:none}.queue-btn.reject{background:var(--card);border-color:var(--red);color:var(--red)}
+
+  .log-container{max-height:200px;overflow-y:auto;background:#0b0a13;border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:.75rem;line-height:1.5}.log-entry{padding:3px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:var(--transition)}.log-entry:hover{background:var(--card);color:var(--gold)}.log-entry:last-child{border-bottom:none}.log-time{color:var(--text-dim);margin-right:8px}.log-message{color:var(--text)}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:20px;z-index:1000;opacity:0;visibility:hidden;transition:var(--transition)}.modal-overlay.visible{opacity:1;visibility:visible}
+  .modal{width:100%;max-width:400px;background:linear-gradient(135deg,var(--card),var(--bg-elevated));border:2px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);transform:scale(.95);transition:var(--transition);text-align:center}.modal-overlay.visible .modal{transform:scale(1)}
+  .modal-title{font-family:Orbitron,monospace;font-weight:700;font-size:1.1rem;color:var(--gold);margin-bottom:16px}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+
+  .toast-container{position:fixed;bottom:16px;right:16px;z-index:2000;display:flex;flex-direction:column;gap:8px}
+  .toast{padding:10px 16px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.85rem;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);transform:translateX(300px);opacity:0;animation:toastIn .2s var(--transition) forwards}@keyframes toastIn{to{transform:translateX(0);opacity:1}}
+  .toast.success{border-left:4px solid var(--green)}.toast.error{border-left:4px solid var(--red)}.toast.info{border-left:4px solid var(--cyan)}.toast.warning{border-left:4px solid var(--gold)}
+
+  ::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3.5px}::-webkit-scrollbar-thumb:hover{background:var(--text-dim)}
+
+  .warn-banner{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(135deg,rgba(255,77,109,.12),rgba(255,77,109,.04));border:1px solid rgba(255,77,109,.25);border-radius:var(--radius);margin-bottom:14px;animation:fadeSlideUp .3s var(--transition)}.warn-icon{font-size:1.2rem;flex-shrink:0}.warn-text{flex:1;font-weight:500;font-size:.9rem}.warn-text strong{color:var(--red)}
+  .empty-state{text-align:center;padding:30px 14px;color:var(--text-dim)}.empty-icon{font-size:40px;margin-bottom:12px;opacity:.4}.empty-title{font-size:1rem;font-weight:600;margin-bottom:6px;color:var(--text)}.empty-desc{font-size:.85rem;line-height:1.4}
 </style>
 </head>
 <body>
 
-<!-- Login Screen -->
 <div id="login">
   <div class="login-card">
-    <div class="login-header">
-      <div class="login-icon" aria-hidden="true">⚔</div>
-      <h1>Autistos Adventure 2</h1>
-      <p>Painel de Controle — Temporada 3</p>
-    </div>
+    <div class="login-header"><div class="login-icon" aria-hidden="true">⚔</div><h1>Autistos Adventure 2</h1><p>Painel de Controle — Temporada 3</p></div>
     <form id="loginForm" onsubmit="return false;">
-      <div class="form-group">
-        <label for="pass">Senha de acesso</label>
-        <input type="password" id="pass" placeholder="Digite a senha" autocomplete="current-password" required>
-      </div>
-      <div class="checkbox-row">
-        <input type="checkbox" id="remember">
-        <label for="remember">Lembrar neste navegador (7 dias)</label>
-      </div>
+      <div class="form-group"><label for="pass">Senha de acesso</label><input type="password" id="pass" placeholder="Digite a senha" autocomplete="current-password" required></div>
+      <div class="checkbox-row"><input type="checkbox" id="remember"><label for="remember">Lembrar neste navegador (7 dias)</label></div>
       <button class="btn btn-primary btn-full" id="enterBtn">Entrar</button>
       <p class="error-msg" id="err"></p>
     </form>
@@ -783,1401 +156,272 @@
   </div>
 </div>
 
-<!-- Main App -->
 <div id="app" class="hidden">
-  <button class="sidebar-toggle" id="sidebarToggle" aria-label="Abrir menu lateral" aria-expanded="false">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
-  </button>
+  <button class="sidebar-toggle" id="sidebarToggle" aria-label="Abrir menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg></button>
   <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
 
   <aside id="sidebar" role="navigation" aria-label="Menu principal">
-    <div class="sidebar-header">
-      <div class="sidebar-title">Admin T3</div>
-      <div class="connection-status">
-        <span class="status-dot offline" id="sidebarStatusDot"></span>
-        <span id="sidebarStatusText">Offline</span>
-      </div>
-    </div>
+    <div class="sidebar-header"><div class="sidebar-title">Admin T3</div><div class="connection-status"><span class="status-dot offline" id="sidebarStatusDot"></span><span id="sidebarStatusText">Offline</span></div></div>
     <div class="room-display" id="sidebarRoomId" title="Clique para copiar">Sala: —</div>
-
     <nav>
-      <div class="nav-section">
-        <div class="nav-label">Controle</div>
-        <button class="nav-btn active" data-page="dashboard" onclick="showPage('dashboard')">
-          <span>📊</span> Dashboard
-        </button>
-        <button class="nav-btn" data-page="narrativa" onclick="showPage('narrativa')">
-          <span>🎙️</span> Narrativa
-        </button>
-        <button class="nav-btn" data-page="soundboard" onclick="showPage('soundboard')">
-          <span>🔊</span> Soundboard
-        </button>
-        <button class="nav-btn" data-page="arena" onclick="showPage('arena')">
-          <span>⚔️</span> Arena
-        </button>
-        <button class="nav-btn" data-page="bracket" onclick="showPage('bracket')">
-          <span>🏟️</span> Chaveamento
-        </button>
-        <button class="nav-btn" data-page="players" onclick="showPage('players')">
-          <span>👥</span> Conectados
-        </button>
+      <div class="nav-section"><div class="nav-label">Controle</div>
+        <button class="nav-btn active" data-page="dashboard" onclick="showPage('dashboard')"><span>📊</span> Dashboard</button>
+        <button class="nav-btn" data-page="narrativa" onclick="showPage('narrativa')"><span>🎙️</span> Narrativa</button>
+        <button class="nav-btn" data-page="soundboard" onclick="showPage('soundboard')"><span>🔊</span> Soundboard</button>
+        <button class="nav-btn" data-page="arena" onclick="showPage('arena')"><span>⚔️</span> Arena</button>
+        <button class="nav-btn" data-page="bracket" onclick="showPage('bracket')"><span>🏟️</span> Chaveamento</button>
+        <button class="nav-btn" data-page="players" onclick="showPage('players')"><span>👥</span> Conectados</button>
       </div>
-      <div class="nav-section">
-        <div class="nav-label">Ferramentas</div>
-        <button class="nav-btn" data-page="tools" onclick="showPage('tools')">
-          <span>🛠️</span> Ferramentas
-        </button>
+      <div class="nav-section"><div class="nav-label">Ferramentas</div>
+        <button class="nav-btn" data-page="tools" onclick="showPage('tools')"><span>🛠️</span> Ferramentas</button>
       </div>
     </nav>
-
-    <div class="sidebar-footer">
-      <div class="version-info">v3.2.0 · PeerJS P2P</div>
-    </div>
+    <div class="sidebar-footer"><div class="version-info">v3.3.0 · PeerJS P2P</div></div>
   </aside>
 
   <main role="main">
-    <div class="warn-banner" role="alert">
-      <span class="warn-icon">⚠️</span>
-      <div class="warn-text"><strong>Modo Admin:</strong> tudo que você enviar aparece ao vivo na <strong>Tela</strong> (transmissão) e na <strong>Arena</strong> (jogadores).</div>
-    </div>
+    <div class="warn-banner" role="alert"><span class="warn-icon">⚠️</span><div class="warn-text"><strong>Modo Admin:</strong> tudo que você enviar aparece ao vivo na <strong>Tela</strong> (transmissão) e na <strong>Arena</strong> (jogadores).</div></div>
 
-    <!-- Dashboard Page -->
     <section id="page-dashboard" class="page active" aria-labelledby="dashboard-title">
-      <header class="page-header">
-        <h2 class="page-title" id="dashboard-title">Dashboard</h2>
-        <div class="page-actions">
-          <button class="btn btn-secondary" onclick="resyncAll()">🔄 Ressincronizar</button>
-          <button class="btn btn-primary" onclick="copyTelaLink()">📺 Link da Tela</button>
-          <button class="btn btn-primary" onclick="copyArenaLink()">🏟️ Link da Arena</button>
-        </div>
-      </header>
-
+      <header class="page-header"><h2 class="page-title" id="dashboard-title">Dashboard</h2><div class="page-actions"><button class="btn btn-secondary" onclick="resyncAll()">🔄 Ressincronizar</button><button class="btn btn-primary" onclick="copyTelaLink()">📺 Link da Tela</button><button class="btn btn-primary" onclick="copyArenaLink()">🏟️ Link da Arena</button></div></header>
       <div class="grid-2">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Status da Conexão</h3>
-          </div>
-          <div class="field">
-            <label class="field-label">ID da Sala</label>
-            <div class="field-row">
-              <input type="text" id="roomInput" class="grow" readonly>
-              <button class="btn btn-secondary" onclick="copyRoomId()">📋 Copiar</button>
-              <button class="btn btn-secondary" onclick="generateRoomId()">🎲 Novo ID</button>
-            </div>
-          </div>
-          <div class="field">
-            <label class="field-label">Estado</label>
-            <div id="connDetail" style="font-family: monospace; font-size: 0.9rem; color: var(--text-dim);">Iniciando…</div>
-          </div>
-          <details style="margin-top: 16px;">
-            <summary style="cursor: pointer; color: var(--cyan); font-weight: 500;">Diagnóstico & Log</summary>
-            <div class="log-container" id="diagLog" style="margin-top: 12px;"></div>
-            <button class="btn btn-ghost" style="margin-top: 10px;" onclick="copyLog()">📋 Copiar Log</button>
-          </details>
+        <div class="card"><div class="card-header"><h3 class="card-title">Status da Conexão</h3></div>
+          <div class="field"><label class="field-label">ID da Sala</label><div class="field-row"><input type="text" id="roomInput" class="grow" readonly><button class="btn btn-secondary" onclick="copyRoomId()">📋 Copiar</button><button class="btn btn-secondary" onclick="generateRoomId()">🎲 Novo ID</button></div></div>
+          <div class="field"><label class="field-label">Estado</label><div id="connDetail" style="font-family:monospace;font-size:.85rem;color:var(--text-dim)">Iniciando…</div></div>
+          <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--cyan);font-weight:500">Diagnóstico & Log</summary><div class="log-container" id="diagLog" style="margin-top:8px"></div><button class="btn btn-ghost" style="margin-top:8px" onclick="copyLog()">📋 Copiar Log</button></details>
         </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Ações Rápidas</h3>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px;">
-            <button class="btn btn-primary" style="padding: 16px;" onclick="resetTournament()">🔄 Resetar Torneio</button>
-            <button class="btn btn-secondary" style="padding: 16px;" onclick="exportState()">💾 Exportar JSON</button>
-            <button class="btn btn-secondary" style="padding: 16px;" onclick="document.getElementById('importFile').click()">📥 Importar JSON</button>
-            <input type="file" id="importFile" accept=".json" hidden onchange="importState(event)">
-            <button class="btn btn-danger" style="padding: 16px;" onclick="clearAllData()">🗑️ Limpar Tudo</button>
-          </div>
+        <div class="card"><div class="card-header"><h3 class="card-title">Ações Rápidas</h3></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px"><button class="btn btn-primary" style="padding:14px" onclick="resetTournament()">🔄 Resetar Torneio</button><button class="btn btn-secondary" style="padding:14px" onclick="exportState()">💾 Exportar JSON</button><button class="btn btn-secondary" style="padding:14px" onclick="document.getElementById('importFile').click()">📥 Importar JSON</button><input type="file" id="importFile" accept=".json" hidden onchange="importState(event)"><button class="btn btn-danger" style="padding:14px" onclick="clearAllData()">🗑️ Limpar Tudo</button></div>
         </div>
       </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Mensagem Atual na Tela</h3>
-        </div>
-        <div id="currentMessageDisplay" style="font-family: 'Orbitron', monospace; font-size: 1.1rem; color: var(--gold); min-height: 48px; padding: 16px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); white-space: pre-wrap;">Aguardando transmissão…</div>
-      </div>
+      <div class="card"><div class="card-header"><h3 class="card-title">Mensagem Atual na Tela</h3></div><div id="currentMessageDisplay" style="font-family:Orbitron,monospace;font-size:1rem;color:var(--gold);min-height:40px;padding:12px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);white-space:pre-wrap">Aguardando transmissão…</div></div>
     </section>
 
-    <!-- Narrativa Page -->
     <section id="page-narrativa" class="page" aria-labelledby="narrativa-title">
-      <header class="page-header">
-        <h2 class="page-title" id="narrativa-title">Narrativa ao Vivo</h2>
-      </header>
-
+      <header class="page-header"><h2 class="page-title" id="narrativa-title">Narrativa ao Vivo</h2></header>
       <div class="grid-2">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Enviar Mensagem</h3>
-          </div>
-          <div class="field">
-            <textarea id="msgInput" rows="3" placeholder="Digite a narração para a Tela…" style="resize: vertical;"></textarea>
-          </div>
-          <div class="field-row">
-            <button class="btn btn-primary grow" onclick="sendMessage()">📤 Enviar para Tela</button>
-            <button class="btn btn-secondary" onclick="repeatLastMessage()">🔁 Repetir Última</button>
-            <button class="btn btn-secondary" onclick="hushTela()">🔇 Calar TTS</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Presets Rápidos</h3>
-          </div>
-          <div class="preset-grid" id="presetsGrid"></div>
-        </div>
+        <div class="card"><div class="card-header"><h3 class="card-title">Enviar Mensagem</h3></div><div class="field"><textarea id="msgInput" rows="3" placeholder="Digite a narração para a Tela…" style="resize:vertical"></textarea></div><div class="field-row"><button class="btn btn-primary grow" onclick="sendMessage()">📤 Enviar para Tela</button><button class="btn btn-secondary" onclick="repeatLastMessage()">🔁 Repetir Última</button><button class="btn btn-secondary" onclick="hushTela()">🔇 Calar TTS</button></div></div>
+        <div class="card"><div class="card-header"><h3 class="card-title">Presets Rápidos</h3></div><div class="preset-grid" id="presetsGrid"></div></div>
       </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Configuração de Voz (TTS da Tela)</h3>
+      <div class="card"><div class="card-header"><h3 class="card-title">Configuração de Voz (TTS da Tela)</h3></div>
+        <div id="telaStatus" style="margin-bottom:12px;padding:10px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-dim);font-size:.85rem">Nenhuma Tela conectada</div>
+        <div class="field-row" style="align-items:center;gap:10px;flex-wrap:wrap"><button class="btn btn-secondary" id="ttsToggleBtn" onclick="toggleTts()">🗣️ Voz: ON</button><div class="voice-select-wrapper grow" style="min-width:200px"><label class="field-label" style="margin-bottom:4px;display:block">Voz</label><select id="ttsVoiceSelect" onchange="setTtsVoice(this.value)"><option value="">Voz padrão (pt-BR)</option></select></div></div>
+        <div class="grid-3" style="margin-top:10px">
+          <div><label class="field-label">Velocidade</label><div class="range-row"><input type="range" id="ttsRate" min="0.5" max="2" step="0.1" value="1" oninput="updateRateLabel(this.value);setTtsRate(this.value)"><output id="ttsRateVal">1.0</output></div></div>
+          <div><label class="field-label">Tom</label><div class="range-row"><input type="range" id="ttsPitch" min="0.5" max="2" step="0.1" value="1" oninput="updatePitchLabel(this.value);setTtsPitch(this.value)"><output id="ttsPitchVal">1.0</output></div></div>
+          <div><label class="field-label">Volume</label><div class="range-row"><input type="range" id="ttsVol" min="0" max="1" step="0.1" value="1" oninput="updateVolLabel(this.value);setTtsVol(this.value)"><output id="ttsVolVal">1.0</output></div></div>
         </div>
-        <div id="telaStatus" style="margin-bottom: 16px; padding: 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-dim);">Nenhuma Tela conectada</div>
-        <div class="grid-2">
-          <div>
-            <div class="field-row" style="align-items: center;">
-              <button class="btn btn-secondary" id="ttsToggleBtn" onclick="toggleTts()">🗣️ Voz: ON</button>
-              <div class="voice-select-wrapper grow">
-                <label class="field-label" style="margin-bottom: 6px; display: block;">Voz</label>
-                <select id="ttsVoiceSelect" onchange="setTtsVoice(this.value)"><option value="">Voz padrão (pt-BR)</option></select>
-              </div>
-            </div>
-          </div>
-          <div>
-            <div class="field-row" style="align-items: center; gap: 16px;">
-              <button class="btn btn-secondary" onclick="testTts()">🧪 Testar</button>
-            </div>
-          </div>
-        </div>
-        <div class="grid-3" style="margin-top: 16px;">
-          <div>
-            <label class="field-label">Velocidade</label>
-            <div class="range-row">
-              <input type="range" id="ttsRate" min="0.5" max="2" step="0.1" value="1" oninput="updateRateLabel(this.value); setTtsRate(this.value)">
-              <output id="ttsRateVal">1.0</output>
-            </div>
-          </div>
-          <div>
-            <label class="field-label">Tom</label>
-            <div class="range-row">
-              <input type="range" id="ttsPitch" min="0.5" max="2" step="0.1" value="1" oninput="updatePitchLabel(this.value); setTtsPitch(this.value)">
-              <output id="ttsPitchVal">1.0</output>
-            </div>
-          </div>
-          <div>
-            <label class="field-label">Volume</label>
-            <div class="range-row">
-              <input type="range" id="ttsVol" min="0" max="1" step="0.1" value="1" oninput="updateVolLabel(this.value); setTtsVol(this.value)">
-              <output id="ttsVolVal">1.0</output>
-            </div>
-          </div>
-        </div>
+        <div class="field-row" style="margin-top:10px;justify-content:flex-start"><button class="btn btn-secondary" onclick="testTts()">🧪 Testar Voz</button></div>
       </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Histórico de Mensagens</h3>
-        </div>
-        <div class="log-container" id="messageHistory"></div>
-      </div>
+      <div class="card"><div class="card-header"><h3 class="card-title">Histórico de Mensagens</h3></div><div class="log-container" id="messageHistory" style="max-height:220px"></div></div>
     </section>
 
-    <!-- Soundboard Page -->
     <section id="page-soundboard" class="page" aria-labelledby="soundboard-title">
-      <header class="page-header">
-        <h2 class="page-title" id="soundboard-title">Soundboard</h2>
-      </header>
-
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Controles</h3>
-        </div>
-        <div class="field-row" style="align-items: center; gap: 16px; flex-wrap: wrap;">
-          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-            <input type="checkbox" id="localOnly" onchange="saveSettings()">
-            <span>🎧 Só testar localmente (não envia para Arena/Tela)</span>
-          </label>
-          <div class="grow"></div>
-          <div style="display: flex; align-items: center; gap: 12px;">
-            <label class="field-label" style="margin: 0;">Volume Global</label>
-            <div class="range-row" style="flex: 1; max-width: 300px;">
-              <input type="range" id="globalVol" min="0" max="1" step="0.05" value="0.6" oninput="updateGlobalVolLabel(this.value); S.vol = +this.value; save()">
-              <output id="globalVolVal">0.6</output>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Efeitos Sonoros</h3>
-        </div>
-        <div class="sfx-grid" id="sfxGrid"></div>
-      </div>
+      <header class="page-header"><h2 class="page-title" id="soundboard-title">Soundboard</h2></header>
+      <div class="card"><div class="card-header"><h3 class="card-title">Controles</h3></div><div class="field-row" style="align-items:center;gap:12px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="localOnly"><span>🎧 Só local (não envia)</span></label><div class="grow"></div><div style="display:flex;align-items:center;gap:10px"><label class="field-label" style="margin:0">Volume Global</label><div class="range-row" style="flex:1;max-width:280px"><input type="range" id="globalVol" min="0" max="1" step="0.05" value="0.6" oninput="updateGlobalVolLabel(this.value);S.vol=+this.value;save()"><output id="globalVolVal">0.6</output></div></div></div></div>
+      <div class="card"><div class="card-header"><h3 class="card-title">Efeitos Sonoros</h3></div><div class="sfx-grid" id="sfxGrid"></div></div>
     </section>
 
-    <!-- Arena Page -->
     <section id="page-arena" class="page" aria-labelledby="arena-title">
-      <header class="page-header">
-        <h2 class="page-title" id="arena-title">Controle da Arena</h2>
-      </header>
-
+      <header class="page-header"><h2 class="page-title" id="arena-title">Controle da Arena</h2></header>
       <div class="grid-2">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Carregar Luta</h3>
-          </div>
-          <div class="field">
-            <label class="field-label">Selecionar do Chaveamento</label>
-            <select id="fightSelect" onchange="toggleCustomFight(this.value)"><option value="">— Escolha uma luta —</option></select>
-          </div>
-          <div class="field" id="customFightFields" hidden>
-            <div class="field-row">
-              <input type="text" id="customA" placeholder="Lutador 1" class="grow">
-              <input type="text" id="customB" placeholder="Lutador 2" class="grow">
-            </div>
-          </div>
-          <div class="field-row" style="margin-top: 12px;">
-            <button class="btn btn-primary grow" onclick="loadFight()">⚔️ Carregar na Arena</button>
-            <button class="btn btn-secondary" onclick="resetFightHp()">🔄 Resetar HP/Turno</button>
-          </div>
-          <div id="activeFightInfo" style="margin-top: 16px; padding: 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-dim); font-size: 0.9rem;">Nenhuma luta carregada</div>
+        <div class="card"><div class="card-header"><h3 class="card-title">Carregar Luta</h3></div>
+          <div class="field"><label class="field-label">Selecionar do Chaveamento</label><select id="fightSelect" onchange="toggleCustomFight(this.value)"><option value="">— Escolha uma luta —</option></select></div>
+          <div class="field" id="customFightFields" hidden><div class="field-row"><input type="text" id="customA" placeholder="Lutador 1" class="grow"><input type="text" id="customB" placeholder="Lutador 2" class="grow"></div></div>
+          <div class="field-row" style="margin-top:10px"><button class="btn btn-primary grow" onclick="loadFight()">⚔️ Carregar na Arena</button><button class="btn btn-secondary" onclick="resetFightHp()">🔄 Resetar HP/Turno</button></div>
+          <div id="activeFightInfo" style="margin-top:12px;padding:10px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-dim);font-size:.85rem">Nenhuma luta carregada</div>
         </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Combate Ativo</h3>
-          </div>
-          <div class="field-row" style="align-items: flex-end; gap: 10px;">
-            <label class="field-label" style="flex: 1; min-width: 100px;">HP Inicial</label>
-            <input type="number" id="maxHp" value="100" min="1" max="9999" style="width: 100px;">
-          </div>
+        <div class="card"><div class="card-header"><h3 class="card-title">Combate Ativo</h3></div>
+          <div class="field-row" style="align-items:flex-end;gap:8px"><label class="field-label" style="flex:1;min-width:90px">HP Inicial</label><input type="number" id="maxHp" value="100" min="1" max="9999" style="width:90px"></div>
           <div id="combatArea"></div>
         </div>
       </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Caixa de Diálogo da Arena</h3>
-        </div>
-        <div class="field-row">
-          <input type="text" id="dialogInput" class="grow" placeholder="Texto personalizado para aparecer na Arena…">
-          <button class="btn btn-primary" onclick="sendDialog()">💬 Mostrar</button>
-        </div>
-      </div>
+      <div class="card"><div class="card-header"><h3 class="card-title">Caixa de Diálogo da Arena</h3></div><div class="field-row"><input type="text" id="dialogInput" class="grow" placeholder="Texto personalizado para aparecer na Arena…"><button class="btn btn-primary" onclick="sendDialog()">💬 Mostrar</button></div></div>
     </section>
 
-    <!-- Bracket Page -->
     <section id="page-bracket" class="page" aria-labelledby="bracket-title">
-      <header class="page-header">
-        <h2 class="page-title" id="bracket-title">Chaveamento do Torneio</h2>
-        <div class="page-actions">
-          <button class="btn btn-secondary" onclick="exportBracket()">💾 Exportar JSON</button>
-          <button class="btn btn-secondary" onclick="document.getElementById('bracketImport').click()">📥 Importar</button>
-          <input type="file" id="bracketImport" accept=".json" hidden onchange="importBracket(event)">
-          <button class="btn btn-danger" onclick="resetBracket()">🔄 Resetar Chave</button>
-        </div>
-      </header>
-
-      <div class="card">
-        <div class="bracket-visual" id="bracketVisual" role="list" aria-label="Chaveamento do torneio"></div>
-        <div class="empty-state" id="bracketEmpty" hidden>
-          <div class="empty-icon">🏟️</div>
-          <div class="empty-title">Chaveamento vazio</div>
-          <div class="empty-desc">Os vencedores serão preenchidos conforme as lutas forem decididas</div>
-        </div>
-      </div>
+      <header class="page-header"><h2 class="page-title" id="bracket-title">Chaveamento do Torneio</h2><div class="page-actions"><button class="btn btn-secondary" onclick="exportBracket()">💾 Exportar JSON</button><button class="btn btn-secondary" onclick="document.getElementById('bracketImport').click()">📥 Importar</button><input type="file" id="bracketImport" accept=".json" hidden onchange="importBracket(event)"><button class="btn btn-danger" onclick="resetBracket()">🔄 Resetar Chave</button></div></header>
+      <div class="card"><div class="bracket-visual" id="bracketVisual" role="list" aria-label="Chaveamento"></div><div class="empty-state" id="bracketEmpty" hidden><div class="empty-icon">🏟️</div><div class="empty-title">Chaveamento vazio</div><div class="empty-desc">Vencedores preenchidos conforme lutas decididas</div></div></div>
     </section>
 
-    <!-- Players Page -->
     <section id="page-players" class="page" aria-labelledby="players-title">
-      <header class="page-header">
-        <h2 class="page-title" id="players-title">Conectados na Sala</h2>
-      </header>
-      <div class="card">
-        <div id="playersList"></div>
-        <div class="empty-state" id="playersEmpty">
-          <div class="empty-icon">👥</div>
-          <div class="empty-title">Ninguém conectado</div>
-          <div class="empty-desc">Jogadores e Telas aparecerão aqui ao entrarem na sala</div>
-        </div>
-      </div>
+      <header class="page-header"><h2 class="page-title" id="players-title">Conectados na Sala</h2></header>
+      <div class="card"><div id="playersList"></div><div class="empty-state" id="playersEmpty"><div class="empty-icon">👥</div><div class="empty-title">Ninguém conectado</div><div class="empty-desc">Jogadores e Telas aparecerão aqui</div></div></div>
     </section>
 
-    <!-- Tools Page -->
     <section id="page-tools" class="page" aria-labelledby="tools-title">
-      <header class="page-header">
-        <h2 class="page-title" id="tools-title">Ferramentas & Diagnóstico</h2>
-      </header>
-
+      <header class="page-header"><h2 class="page-title" id="tools-title">Ferramentas & Diagnóstico</h2></header>
       <div class="grid-2">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Informações da Sala</h3>
-          </div>
-          <div style="font-family: monospace; font-size: 0.85rem; line-height: 2; color: var(--text-dim);" id="roomInfo"></div>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Estatísticas</h3>
-          </div>
-          <div id="statsDisplay" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px;">
-            <div style="text-align: center; padding: 16px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm);">
-              <div style="font-family: 'Orbitron', monospace; font-size: 2rem; font-weight: 700; color: var(--gold);" id="statPlayers">0</div>
-              <div style="font-size: 0.8rem; color: var(--text-dim);">Jogadores</div>
-            </div>
-            <div style="text-align: center; padding: 16px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm);">
-              <div style="font-family: 'Orbitron', monospace; font-size: 2rem; font-weight: 700; color: var(--cyan);" id="statTelas">0</div>
-              <div style="font-size: 0.8rem; color: var(--text-dim);">Telas</div>
-            </div>
-            <div style="text-align: center; padding: 16px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm);">
-              <div style="font-family: 'Orbitron', monospace; font-size: 2rem; font-weight: 700; color: var(--purple);" id="statAdmins">0</div>
-              <div style="font-size: 0.8rem; color: var(--text-dim);">Admins</div>
-            </div>
-            <div style="text-align: center; padding: 16px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm);">
-              <div style="font-family: 'Orbitron', monospace; font-size: 2rem; font-weight: 700; color: var(--green);" id="statMatches">0</div>
-              <div style="font-size: 0.8rem; color: var(--text-dim);">Partidas</div>
-            </div>
-          </div>
-        </div>
+        <div class="card"><div class="card-header"><h3 class="card-title">Informações da Sala</h3></div><div style="font-family:monospace;font-size:.8rem;line-height:1.8;color:var(--text-dim)" id="roomInfo"></div></div>
+        <div class="card"><div class="card-header"><h3 class="card-title">Estatísticas</h3></div><div id="statsDisplay" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px"><div style="text-align:center;padding:14px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm)"><div style="font-family:Orbitron,monospace;font-size:1.8rem;font-weight:700;color:var(--gold)" id="statPlayers">0</div><div style="font-size:.75rem;color:var(--text-dim)">Jogadores</div></div><div style="text-align:center;padding:14px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm)"><div style="font-family:Orbitron,monospace;font-size:1.8rem;font-weight:700;color:var(--cyan)" id="statTelas">0</div><div style="font-size:.75rem;color:var(--text-dim)">Telas</div></div><div style="text-align:center;padding:14px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm)"><div style="font-family:Orbitron,monospace;font-size:1.8rem;font-weight:700;color:var(--purple)" id="statAdmins">0</div><div style="font-size:.75rem;color:var(--text-dim)">Admins</div></div><div style="text-align:center;padding:14px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm)"><div style="font-family:Orbitron,monospace;font-size:1.8rem;font-weight:700;color:var(--green)" id="statMatches">0</div><div style="font-size:.75rem;color:var(--text-dim)">Partidas</div></div></div></div>
       </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">Log Completo do Sistema</h3>
-        </div>
-        <div class="log-container" id="fullLog" style="max-height: 400px;"></div>
-        <div class="field-row" style="margin-top: 12px; justify-content: flex-end;">
-          <button class="btn btn-secondary" onclick="clearLog()">🗑️ Limpar Log</button>
-          <button class="btn btn-primary" onclick="copyFullLog()">📋 Copiar Log</button>
-        </div>
-      </div>
+      <div class="card"><div class="card-header"><h3 class="card-title">Log Completo do Sistema</h3></div><div class="log-container" id="fullLog" style="max-height:350px"></div><div class="field-row" style="margin-top:10px;justify-content:flex-end"><button class="btn btn-secondary" onclick="clearLog()">🗑️ Limpar Log</button><button class="btn btn-primary" onclick="copyFullLog()">📋 Copiar Log</button></div></div>
     </section>
   </main>
 </div>
 
-<!-- Modals -->
-<div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-  <div class="modal">
-    <h3 class="modal-title" id="confirmTitle">Confirmar</h3>
-    <p id="confirmText" style="margin-bottom: 20px; color: var(--text-dim); line-height: 1.6;"></p>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeConfirmModal()">Cancelar</button>
-      <button class="btn btn-danger" id="confirmActionBtn">Confirmar</button>
-    </div>
-  </div>
-</div>
-
-<!-- Toast Container -->
+<div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle"><div class="modal"><h3 class="modal-title" id="confirmTitle">Confirmar</h3><p id="confirmText" style="margin-bottom:16px;color:var(--text-dim);line-height:1.5"></p><div class="modal-actions"><button class="btn btn-secondary" onclick="closeConfirmModal()">Cancelar</button><button class="btn btn-danger" id="confirmActionBtn">Confirmar</button></div></div></div>
 <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
 <script>
-/* ==================== CONSTANTS & CONFIG ==================== */
-const DEFAULT_ID = 'autistosadventure-migph';
-const STORAGE_KEY = 'aa2-t3-admin';
-const COOKIE_NAME = 'aa_admin_auth';
-const SENHA = 'autistoscontrole';
-const TBD = 'A definir';
-
-const QUARTAS = [
-  ['Q1', 'Pedrin', 'Kasane Teto'],
-  ['Q2', 'Steve', 'Knuckles'],
-  ['Q3', 'Henrique', 'Otávio'],
-  ['Q4', 'Pedro 2', 'Susie']
-];
-
-const PRESETS = {
-  'Hazard Trigger': '⚠️ HAZARD TRIGGER ativado! O Build Driver está fora de controle!',
-  'Bonzi Buddy': '🦍 Bonzi Buddy invadiu a transmissão. Protegent não respondeu.',
-  'Sonic.exe': '👁️ O sinal corrompeu... Sonic.exe está assistindo a luta.',
-  'Culto de Felca': '🕯️ O culto de Felca começou a se reunir nas arquibancadas.',
-  'Backrooms': '🟨 A máfia de Benício abriu uma passagem para as Backrooms.',
-  'Contato TTT': '📡 Contato recebido: TUNG TUNG TUNG SAHUR.',
-  'Missão 1971': '⏳ Arquivo desbloqueado: a missão em 1971.',
-  'Evolt': '🐍 Evol Driver detectado. A cadeia de possessões de Evolt continua...',
-  'Pedro 3': '🧬 Fusão instável detectada: PEDRO 3?!',
-  'Sclash Driver': '🧪 Sclash Driver! Twin Breaker pronto para o impacto.',
-  'Hyper Decadriver': '🌀 HYPER DECADRIVER: Henshin!',
-  'Aura/Ego': '✨ A Aura colidiu com o Ego. A arena está tremendo.',
-  'AM 25%': '🔴 AM continua vivo. Integridade: 25%.',
-  'Pepsi': '🥤 Intervalo oficial: alguém sacou uma Pepsi.'
-};
-
-const SFX_LIST = {
-  hit:    { label: '💥 Soco',       emoji: '💥' },
-  boom:   { label: '💣 Explosão',   emoji: '💣' },
-  powerup:{ label: '⚡ Henshin',    emoji: '⚡' },
-  ko:     { label: '🔔 K.O.',       emoji: '🔔' },
-  fanfare:{ label: '🏆 Vitória',    emoji: '🏆' },
-  glitch: { label: '📺 Glitch/AM',  emoji: '📺' }
-};
-
-const MOVE_NAMES = [
-  'Build Driver', 'Hazard Trigger', 'Sclash Driver', 'Twin Breaker',
-  'Hyper Decadriver', 'Evol Driver', 'Alt+F4', 'Bonzi Buddy',
-  'Protegent', 'Felca', 'Sonic.exe', 'Backrooms', 'TTT',
-  'Evolt', 'Pedro 3', 'AM'
-];
-
-const PHASE_LABELS = { Q: 'Quartas de Final', S: 'Semifinal', F: 'Final' };
+/* ==================== CONSTANTS ==================== */
+const DEFAULT_ID='autistosadventure-migph',STORAGE_KEY='aa2-t3-admin',COOKIE_NAME='aa_admin_auth',SENHA='autistoscontrole',TBD='A definir';
+const QUARTAS=[['Q1','Pedrin','Kasane Teto'],['Q2','Steve','Knuckles'],['Q3','Henrique','Otávio'],['Q4','Pedro 2','Susie']];
+const PRESETS={'Hazard Trigger':'⚠️ HAZARD TRIGGER ativado! O Build Driver está fora de controle!','Bonzi Buddy':'🦍 Bonzi Buddy invadiu a transmissão. Protegent não respondeu.','Sonic.exe':'👁️ O sinal corrompeu... Sonic.exe está assistindo a luta.','Culto de Felca':'🕯️ O culto de Felca começou a se reunir nas arquibancadas.','Backrooms':'🟨 A máfia de Benício abriu uma passagem para as Backrooms.','Contato TTT':'📡 Contato recebido: TUNG TUNG TUNG SAHUR.','Missão 1971':'⏳ Arquivo desbloqueado: a missão em 1971.','Evolt':'🐍 Evol Driver detectado. A cadeia de possessões de Evolt continua...','Pedro 3':'🧬 Fusão instável detectada: PEDRO 3?!','Sclash Driver':'🧪 Sclash Driver! Twin Breaker pronto para o impacto.','Hyper Decadriver':'🌀 HYPER DECADRIVER: Henshin!','Aura/Ego':'✨ A Aura colidiu com o Ego. A arena está tremendo.','AM 25%':'🔴 AM continua vivo. Integridade: 25%.','Pepsi':'🥤 Intervalo oficial: alguém sacou uma Pepsi.'};
+const SFX_LIST={hit:{label:'💥 Soco'},boom:{label:'💣 Explosão'},powerup:{label:'⚡ Henshin'},ko:{label:'🔔 K.O.'},fanfare:{label:'🏆 Vitória'},glitch:{label:'📺 Glitch/AM'}};
+const MOVE_NAMES=['Build Driver','Hazard Trigger','Sclash Driver','Twin Breaker','Hyper Decadriver','Evol Driver','Alt+F4','Bonzi Buddy','Protegent','Felca','Sonic.exe','Backrooms','TTT','Evolt','Pedro 3','AM'];
+const PHASE_LABELS={Q:'Quartas de Final',S:'Semifinal',F:'Final'};
 
 /* ==================== STATE ==================== */
-function freshState() {
-  return {
-    w: {},
-    message: 'Quartas de Final: aguardando início...',
-    hist: [],
-    fight: null,
-    queue: [],
-    roles: {},
-    players: [],
-    tts: { on: true, voice: '', rate: 1, pitch: 1, vol: 1 },
-    tela: null,
-    room: DEFAULT_ID,
-    vol: 0.6
-  };
-}
+function fresh(){return{w:{},message:'Quartas de Final: aguardando início...',hist:[],fight:null,queue:[],roles:{},players:[],tts:{on:1,voice:'',rate:1,pitch:1,vol:1},tela:null,room:DEFAULT_ID,vol:.6}}
+let S=fresh();try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY));if(s&&typeof s=='object')S={...fresh(),...s,players:[],tela:null}}catch(e){}
+const uR=new URLSearchParams(location.search).get('room');S.room=uR||DEFAULT_ID;if(S.fight&&!S.fight.hp)S.fight=null;S.queue=S.queue||[];S.roles=S.roles||{};S.players=[];S.tela=null;
+let peer=null,conns=[],host=null,timer=null,tries=0,opened=!1,FORCE_CO=new URLSearchParams(location.search).has('co'),CO=FORCE_CO,logs=[],ac=null;
 
-let S = freshState();
-try { const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (saved && typeof saved === 'object') S = { ...freshState(), ...saved, players: [], tela: null }; } catch (e) {}
-
-const urlRoom = new URLSearchParams(location.search).get('room');
-S.room = urlRoom || DEFAULT_ID;
-if (S.fight && !S.fight.hp) S.fight = null;
-S.queue = S.queue || [];
-S.roles = S.roles || {};
-S.players = [];
-S.tela = null;
-
-let peer = null;
-let conns = [];
-let host = null;
-let timer = null;
-let tries = 0;
-let opened = false;
-let FORCE_CO = new URLSearchParams(location.search).has('co');
-let CO = FORCE_CO;
-let logs = [];
-let ac = null;
-
-/* ==================== DOM HELPERS ==================== */
-const $ = id => document.getElementById(id);
-const $$ = sel => document.querySelectorAll(sel);
-
-function el(tag, text, click, cls) {
-  const e = document.createElement(tag);
-  if (text !== undefined) e.textContent = text;
-  if (click) e.onclick = click;
-  if (cls) e.className = cls;
-  return e;
-}
-
-function showToast(message, type = 'info') {
-  const container = $('toastContainer');
-  const toast = document.createElement('div');
-  toast.className = `toast ${type}`;
-  toast.textContent = message;
-  container.appendChild(toast);
-  setTimeout(() => {
-    toast.style.animation = 'toastIn 0.3s var(--transition) reverse forwards';
-    setTimeout(() => toast.remove(), 300);
-  }, 3500);
-}
-
-function log(t) {
-  const entry = `[${new Date().toLocaleTimeString('pt-BR')}] ${t}`;
-  logs.push(entry);
-  logs = logs.slice(-300);
-  renderLog();
-  console.log('[Admin]', t);
-}
-
-function renderLog() {
-  const el = $('diagLog');
-  if (el) el.textContent = logs.join('\n');
-  const full = $('fullLog');
-  if (full) full.textContent = logs.join('\n');
-}
-
-function save() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }
-  catch (e) { log('Erro ao salvar: ' + e.message); }
-}
+/* ==================== DOM ==================== */
+const $=id=>document.getElementById(id),$$=sel=>document.querySelectorAll(sel);
+function el(t,tx,cl,cs){const e=document.createElement(t);if(tx!==undefined)e.textContent=tx;if(cl)e.onclick=cl;if(cs)e.className=cs;return e}
+function toast(m,t='info'){const c=$('toastContainer'),e=document.createElement('div');e.className=`toast ${t}`;e.textContent=m;c.appendChild(e);setTimeout(()=>{e.style.animation='toastIn .2s var(--transition) reverse forwards';setTimeout(()=>e.remove(),200);},3000)}
+function log(t){const e=`[${new Date().toLocaleTimeString('pt-BR')}] ${t}`;logs.push(e);logs=logs.slice(-300);renderLog();console.log('[Admin]',t)}
+function renderLog(){const d=$('diagLog');if(d)d.textContent=logs.join('\n');const f=$('fullLog');if(f)f.textContent=logs.join('\n')}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(S))}catch(e){log('Erro ao salvar: '+e.message)}}
 
 /* ==================== COOKIE AUTH ==================== */
-const TOKEN = btoa(SENHA);
-function setAuth(value, maxAge) {
-  document.cookie = `${COOKIE_NAME}=${value}; Path=/; SameSite=Lax${maxAge === undefined ? '' : '; Max-Age=' + maxAge}`;
-}
-function hasAuth() {
-  return document.cookie.split('; ').includes(`${COOKIE_NAME}=${TOKEN}`);
-}
-function openPanel() {
-  $('login').hidden = true;
-  $('app').hidden = false;
-  $('roomInput').value = S.room;
-  $('globalVol').value = S.vol;
-  updateGlobalVolLabel(S.vol);
-  renderAll();
-  save();
-  startPeer();
-}
-function doLogin() {
-  if ($('pass').value !== SENHA) return $('err').textContent = 'Senha incorreta.';
-  setAuth(TOKEN, $('remember').checked ? 7 * 24 * 60 * 60 : undefined);
-  openPanel();
-}
-$('enterBtn').onclick = doLogin;
-$('pass').onkeydown = e => { if (e.key === 'Enter') doLogin(); };
-$('logout').onclick = () => { setAuth('', 0); location.reload(); };
+const TOKEN=btoa(SENHA);
+function setAuth(v,m){document.cookie=`${COOKIE_NAME}=${v}; Path=/; SameSite=Lax${m===undefined?'':'; Max-Age='+m}`}
+function hasAuth(){return document.cookie.split('; ').includes(`${COOKIE_NAME}=${TOKEN}`)}
+function openPanel(){$('login').hidden=!0;$('app').hidden=!1;$('roomInput').value=S.room;$('globalVol').value=S.vol;updateGlobalVolLabel(S.vol);renderAll();save();startPeer()}
+function doLogin(){if($('pass').value!==SENHA)return $('err').textContent='Senha incorreta.';setAuth(TOKEN,$('remember').checked?7*86400:undefined);openPanel()}
+$('enterBtn').onclick=doLogin;$('pass').onkeydown=e=>{if(e.key==='Enter')doLogin()};$('logout').onclick=()=>{setAuth('',0);location.reload()};
 
 /* ==================== PEERJS ==================== */
-function startPeer() {
-  clearTimeout(timer); timer = null; opened = false;
-  const old = peer; peer = null; conns = []; host = null;
-  if (old) old.destroy();
-  if (!window.Peer) return log('PeerJS não carregou. Verifique internet/bloqueador e recarregue.');
+function startPeer(){clearTimeout(timer);timer=null;opened=!1;const o=peer;peer=null;conns=[];host=null;if(o)o.destroy();if(!window.Peer)return log('PeerJS não carregou. Verifique internet/bloqueador e recarregue.');
+let p;try{p=CO?new Peer():new Peer(S.room)}catch(e){return log('Erro ao criar peer: '+e.message)}
+peer=p;log('Registrando '+S.room+(CO?' (co-admin)':''));
+p.on('open',()=>{if(p!==peer)return;opened=!0;tries=0;clearTimeout(timer);timer=null;if(CO)joinHost(p);else log('Sala aberta como host');updateSidebarStatus();});
+p.on('error',e=>{if(p!==peer)return;log(`Erro PeerJS: ${e.type} — ${e.message}`);if(e.type==='unavailable-id'){opened=!1;CO=!0;log('Já existe host: entrando como co-admin');return startPeer()};if(e.type==='peer-unavailable')CO=FORCE_CO;if(['unavailable-id','network','server-error','socket-error','socket-closed','peer-unavailable'].includes(e.type))scheduleRetry();});
+p.on('disconnected',()=>{if(p===peer){log('Desconectado do servidor');scheduleRetry()}});
+p.on('connection',c=>{if(p!==peer)return;c.on('open',()=>{c.last=Date.now();conns.push(c);c.send({type:'tts',cfg:S.tts});c.send(stateMsg());c.send({type:'arena',fight:S.fight});log('Peer conectado: '+c.peer.slice(0,8));refreshAll();});c.on('data',d=>{c.last=Date.now();if(d&&d.type==='tela'&&Array.isArray(d.voices)){c.tela={ready:!!d.ready,tts:!!d.tts,voices:d.voices.slice(0,30).map(v=>({id:String(v.id),name:String(v.name)}))};return refreshAll()};if(d&&d.type==='hello')return handleJoin(c,d);if(d&&d.type==='action')return handleAction(c,d);if(!d||d.type!=='co'||d.key!==SENHA)return;c.admin=!0;if(d.S&&d.S.w&&Array.isArray(d.S.hist)){Object.assign(S,d.S,{players:S.players,tela:S.tela});publish()}else if(d.data){if(d.data.type==='sfx')playSfx(d.data.name);sendToAll(d.data)}else syncCo()});c.on('close',()=>{if(p===peer){log('Peer saiu: '+c.peer.slice(0,8));refreshAll()}});c.on('error',e=>log('Erro no peer: '+e.message));});}
+function scheduleRetry(){if(timer)return;const s=Math.min(30,2**tries++);log(`Nova tentativa em ${s}s`);timer=setTimeout(()=>{timer=null;if(opened&&peer&&!peer.destroyed&&peer.disconnected)peer.reconnect();else if(!peer||!peer.open||(CO&&!(host&&host.open))||(!CO&&peer.id!==S.room))startPeer()},s*1000)}
+function joinHost(p){const c=p.connect(S.room,{reliable:!0});host=c;c.on('open',()=>{toHost();updateSidebarStatus()});c.on('data',d=>{if(d.type==='sync'){Object.assign(S,d.S);renderAll();save()}});c.on('close',()=>{if(p===peer){log('Host saiu');CO=FORCE_CO;scheduleRetry()}})}
+function toHost(x={}){if(!host||!host.open)return log('Sem host: ação não enviada');host.send({type:'co',key:SENHA,...x});log('Enviado ao host')}
+function syncCo(){conns.filter(c=>c.admin&&c.open).forEach(c=>c.send({type:'sync',S:sharedState()}))}
+function sendToAll(d,o){if(CO)return toHost({data:d});const l=o?[o]:conns.filter(c=>c.open);let n=0;l.forEach(c=>{try{c.send(d);n++}catch(e){log('Falha envio: '+e.message)}});log(`Envio ${d.type} → ${n} peer(s)`)}
+const stateMsg=()=>({type:'state',payload:{message:S.message,matches:buildBracket()}})
+function publish(m){if(m){S.message=m;S.hist=[{t:new Date().toLocaleTimeString('pt-BR'),m},...S.hist].slice(0,50)}syncRoles();renderAll();save();if(CO)return toHost({S:sharedState()});sendToAll({type:'tts',cfg:S.tts});sendToAll(stateMsg());sendToAll({type:'arena',fight:S.fight});sendRoles();syncCo()}
+const sharedState=()=>({w:S.w,message:S.message,hist:S.hist,fight:S.fight,queue:S.queue,roles:S.roles,players:S.players,tts:S.tts,tela:S.tela})
 
-  let p;
-  try { p = CO ? new Peer() : new Peer(S.room); }
-  catch (e) { return log('Erro ao criar peer: ' + e.message); }
-
-  peer = p;
-  log('Registrando ' + S.room + (CO ? ' (co-admin)' : ''));
-
-  p.on('open', () => {
-    if (p !== peer) return;
-    opened = true; tries = 0; clearTimeout(timer); timer = null;
-    if (CO) joinHost(p);
-    else log('Sala aberta como host');
-    updateSidebarStatus();
-  });
-
-  p.on('error', e => {
-    if (p !== peer) return;
-    log(`Erro PeerJS: ${e.type} — ${e.message}`);
-    if (e.type === 'unavailable-id') {
-      opened = false; CO = true;
-      log('Já existe um host: entrando como co-admin');
-      return startPeer();
-    }
-    if (e.type === 'peer-unavailable') CO = FORCE_CO;
-    if (['unavailable-id', 'network', 'server-error', 'socket-error', 'socket-closed', 'peer-unavailable'].includes(e.type)) scheduleRetry();
-  });
-
-  p.on('disconnected', () => {
-    if (p === peer) { log('Desconectado do servidor de sinalização'); scheduleRetry(); }
-  });
-
-  p.on('connection', c => {
-    if (p !== peer) return;
-    c.on('open', () => {
-      c.last = Date.now();
-      conns.push(c);
-      c.send({ type: 'tts', cfg: S.tts });
-      c.send(stateMsg());
-      c.send({ type: 'arena', fight: S.fight });
-      log('Peer conectado: ' + c.peer.slice(0, 8));
-      refreshAll();
-    });
-    c.on('data', d => {
-      c.last = Date.now();
-      if (d && d.type === 'tela' && Array.isArray(d.voices)) {
-        c.tela = { ready: !!d.ready, tts: !!d.tts, voices: d.voices.slice(0, 30).map(v => ({ id: String(v.id), name: String(v.name) })) };
-        return refreshAll();
-      }
-      if (d && d.type === 'hello') return handleJoin(c, d);
-      if (d && d.type === 'action') return handleAction(c, d);
-      if (!d || d.type !== 'co' || d.key !== SENHA) return;
-      c.admin = true;
-      if (d.S && d.S.w && Array.isArray(d.S.hist)) {
-        Object.assign(S, d.S, { players: S.players, tela: S.tela });
-        publish();
-      } else if (d.data) {
-        if (d.data.type === 'sfx') playSfx(d.data.name);
-        sendToAll(d.data);
-      } else syncCo();
-    });
-    c.on('close', () => { if (p === peer) { log('Peer saiu: ' + c.peer.slice(0, 8)); refreshAll(); } });
-    c.on('error', e => log('Erro no peer: ' + e.message));
-  });
-}
-
-function scheduleRetry() {
-  if (timer) return;
-  const s = Math.min(30, 2 ** tries++);
-  log(`Nova tentativa em ${s}s`);
-  timer = setTimeout(() => {
-    timer = null;
-    if (opened && peer && !peer.destroyed && peer.disconnected) peer.reconnect();
-    else if (!peer || !peer.open || (CO && !(host && host.open)) || (!CO && peer.id !== S.room)) startPeer();
-  }, s * 1000);
-}
-
-function joinHost(p) {
-  const c = p.connect(S.room, { reliable: true });
-  host = c;
-  c.on('open', () => { toHost(); updateSidebarStatus(); });
-  c.on('data', d => { if (d.type === 'sync') { Object.assign(S, d.S); renderAll(); save(); } });
-  c.on('close', () => { if (p === peer) { log('Host saiu'); CO = FORCE_CO; scheduleRetry(); } });
-}
-
-function retry() { scheduleRetry(); }
-
-const sharedState = () => ({
-  w: S.w, message: S.message, hist: S.hist, fight: S.fight,
-  queue: S.queue, roles: S.roles, players: S.players, tts: S.tts, tela: S.tela
-});
-
-function toHost(extra = {}) {
-  if (!host || !host.open) return log('Sem conexão com host: ação não enviada');
-  host.send({ type: 'co', key: SENHA, ...extra });
-  log('Enviado ao host');
-}
-
-function syncCo() {
-  conns.filter(c => c.admin && c.open).forEach(c => c.send({ type: 'sync', S: sharedState() }));
-}
-
-function sendToAll(data, only) {
-  if (CO) return toHost({ data });
-  const list = only ? [only] : conns.filter(c => c.open);
-  let n = 0;
-  list.forEach(c => { try { c.send(data); n++; } catch (e) { log('Falha no envio: ' + e.message); } });
-  log(`Envio ${data.type} → ${n} peer(s)`);
-}
-
-const stateMsg = () => ({ type: 'state', payload: { message: S.message, matches: buildBracket() } });
-
-function publish(msg) {
-  if (msg) {
-    S.message = msg;
-    S.hist = [{ t: new Date().toLocaleTimeString('pt-BR'), m: msg }, ...S.hist].slice(0, 50);
-  }
-  syncRoles();
-  renderAll();
-  save();
-  if (CO) return toHost({ S: sharedState() });
-  sendToAll({ type: 'tts', cfg: S.tts });
-  sendToAll(stateMsg());
-  sendToAll({ type: 'arena', fight: S.fight });
-  sendRoles();
-  syncCo();
-}
-
-/* ==================== BRACKET LOGIC ==================== */
-function buildBracket() {
-  const make = (id, a, b) => {
-    if (![a, b].includes(S.w[id]) || [a, b].includes(TBD)) delete S.w[id];
-    return { id, a, b, winner: S.w[id] || '' };
-  };
-  const q = QUARTAS.map(x => make(...x));
-  const s = [
-    make('S1', q[0].winner || TBD, q[1].winner || TBD),
-    make('S2', q[2].winner || TBD, q[3].winner || TBD)
-  ];
-  return [...q, ...s, make('F', s[0].winner || TBD, s[1].winner || TBD)];
-}
-
-function setWinner(m, name) {
-  S.w[m.id] = name;
-  publish(m.id === 'F' ? `👑 ${name} é o CAMPEÃO do torneio!` : `🏆 ${name} venceu ${m.id}!`);
-  playSfx('fanfare');
-}
+/* ==================== BRACKET ==================== */
+function buildBracket(){const mk=(id,a,b)=>{if(![a,b].includes(S.w[id])||[a,b].includes(TBD))delete S.w[id];return{id,a,b,winner:S.w[id]||''}};const q=QUARTAS.map(x=>mk(...x));const s=[mk('S1',q[0].winner||TBD,q[1].winner||TBD),mk('S2',q[2].winner||TBD,q[3].winner||TBD)];return[...q,...s,mk('F',s[0].winner||TBD,s[1].winner||TBD)]}
+function setWinner(m,n){S.w[m.id]=n;publish(m.id==='F'?`👑 ${n} é o CAMPEÃO!`:`🏆 ${n} venceu ${m.id}!`);playSfx('fanfare')}
 
 /* ==================== RENDER ==================== */
-function renderAll() {
-  renderSidebar();
-  renderDashboard();
-  renderNarrativa();
-  renderSoundboard();
-  renderArena();
-  renderBracket();
-  renderPlayers();
-  renderTools();
-}
+let currentPage='dashboard'
+function showPage(p){currentPage=p;$$('.page').forEach(x=>x.classList.remove('active'));$$('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('page-'+p).classList.add('active');$('sidebar').classList.remove('open');$('sidebarOverlay').classList.remove('visible');$('sidebarToggle').setAttribute('aria-expanded','false')}
+$('sidebarToggle').onclick=()=>{const o=$('sidebar').classList.toggle('open');$('sidebarOverlay').classList.toggle('visible',o);$('sidebarToggle').setAttribute('aria-expanded',o)}
+$('sidebarOverlay').onclick=()=>{$('sidebar').classList.remove('open');$('sidebarOverlay').classList.remove('visible');$('sidebarToggle').setAttribute('aria-expanded','false')}
 
-function renderSidebar() {
-  const online = peer && peer.open;
-  const dot = $('sidebarStatusDot');
-  const txt = $('sidebarStatusText');
-  dot.className = 'status-dot ' + (online ? (CO ? 'online' : 'online') : 'offline');
-  txt.textContent = CO ? (host && host.open ? 'Co-admin conectado' : 'Co-admin (sem host)') : (online ? 'Online' : 'Offline');
-  $('sidebarRoomId').textContent = 'Sala: ' + S.room;
+function renderAll(){renderSidebar();renderDashboard();renderNarrativa();renderSoundboard();renderArena();renderBracket();renderPlayers();renderTools()}
 
-  // Update active nav
-  $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === currentPage));
-}
+function renderSidebar(){const on=peer&&peer.open;const d=$('sidebarStatusDot'),t=$('sidebarStatusText');if(CO){d.className='status-dot '+(host&&host.open?'online':'connecting');t.textContent=host&&host.open?'Co-admin conectado':'Co-admin (aguardando host)'}else{d.className='status-dot '+(on?'online':'offline');t.textContent=on?'Online':'Offline'}$('sidebarRoomId').textContent='Sala: '+S.room}
 
-let currentPage = 'dashboard';
-function showPage(page) {
-  currentPage = page;
-  $$('.page').forEach(p => p.classList.remove('active'));
-  $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
-  $('page-' + page).classList.add('active');
-  // Close sidebar on mobile
-  $('sidebar').classList.remove('open');
-  $('sidebarOverlay').classList.remove('visible');
-  $('sidebarToggle').setAttribute('aria-expanded', 'false');
-}
-
-$('sidebarToggle').onclick = () => {
-  const open = $('sidebar').classList.toggle('open');
-  $('sidebarOverlay').classList.toggle('visible', open);
-  $('sidebarToggle').setAttribute('aria-expanded', open);
-};
-$('sidebarOverlay').onclick = () => {
-  $('sidebar').classList.remove('open');
-  $('sidebarOverlay').classList.remove('visible');
-  $('sidebarToggle').setAttribute('aria-expanded', 'false');
-};
-
-function updateSidebarStatus() {
-  const online = peer && peer.open;
-  const dot = $('sidebarStatusDot');
-  const txt = $('sidebarStatusText');
-  if (CO) {
-    dot.className = 'status-dot ' + (host && host.open ? 'online' : 'connecting');
-    txt.textContent = host && host.open ? 'Co-admin conectado ao host' : 'Co-admin (aguardando host)';
-  } else {
-    dot.className = 'status-dot ' + (online ? 'online' : 'offline');
-    txt.textContent = online ? 'Online' : 'Offline';
-  }
-}
-
-/* ==================== DASHBOARD ==================== */
-function renderDashboard() {
-  $('connDetail').textContent = CO
-    ? (host && host.open ? '🟢 Co-admin ligado ao host' : '🔴 Co-admin sem host') + ' · ID: ' + S.room
-    : (peer && peer.open ? '🟢 Online' : '🔴 Offline') + ' · ID: ' + S.room + ' · ' + conns.filter(c => c.open).length + ' conectado(s)';
-  $('currentMessageDisplay').textContent = S.message || '—';
-}
-
-function resyncAll() {
-  if (CO) toHost();
-  else sendToAll(stateMsg());
-  showToast('Ressincronização enviada', 'success');
-}
-
-function copyRoomId() {
-  navigator.clipboard.writeText(S.room).then(() => showToast('ID da sala copiado', 'success'));
-}
-
-function generateRoomId() {
-  const newId = 'aa2-' + Math.random().toString(36).slice(2, 8);
-  S.room = newId;
-  $('roomInput').value = newId;
-  tries = 0; save(); startPeer();
-  showToast('Novo ID gerado: ' + newId, 'info');
-}
-
-function copyTelaLink() {
-  const url = 'https://ytmig.github.io/autistostela/?room=' + encodeURIComponent(S.room);
-  navigator.clipboard.writeText(url).then(() => showToast('Link da Tela copiado', 'success'));
-}
-
-function copyArenaLink() {
-  const url = 'https://autistoslutas.github.io/?room=' + encodeURIComponent(S.room);
-  navigator.clipboard.writeText(url).then(() => showToast('Link da Arena copiado', 'success'));
-}
-
-function exportState() {
-  const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'autistos-t3-' + Date.now() + '.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  showToast('Estado exportado', 'success');
-}
-
-function importState(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const d = JSON.parse(reader.result);
-      if (!d || typeof d.w !== 'object' || !d.w || !Array.isArray(d.hist)) throw new Error('Formato inválido');
-      S = { ...freshState(), ...d, room: S.room, players: S.players, tela: S.tela };
-      $('globalVol').value = S.vol;
-      updateGlobalVolLabel(S.vol);
-      publish();
-      showToast('Estado importado com sucesso', 'success');
-    } catch (err) {
-      showToast('Falha ao importar: ' + err.message, 'error');
-    }
-    e.target.value = '';
-  };
-  reader.readAsText(file);
-}
-
-function clearAllData() {
-  showConfirm('Tem certeza? Isso apaga TUDO (chaveamento, histórico, luta, configurações).', () => {
-    S = { ...freshState(), room: S.room, vol: S.vol };
-    publish();
-    showToast('Todos os dados limpos', 'warning');
-  });
-}
-
-function copyLog() {
-  navigator.clipboard.writeText(logs.join('\n')).then(() => showToast('Log copiado', 'success'));
-}
+function renderDashboard(){$('connDetail').textContent=CO?(host&&host.open?'🟢 Co-admin ligado':'🔴 Co-admin sem host')+' · ID: '+S.room:(peer&&peer.open?'🟢 Online':'🔴 Offline')+' · ID: '+S.room+' · '+conns.filter(c=>c.open).length+' conectado(s)';$('currentMessageDisplay').textContent=S.message||'—'}
+function resyncAll(){if(CO)toHost();else sendToAll(stateMsg());toast('Ressincronização enviada','success')}
+function copyRoomId(){navigator.clipboard.writeText(S.room).then(()=>toast('ID copiado','success'))}
+function generateRoomId(){const n='aa2-'+Math.random().toString(36).slice(2,8);S.room=n;$('roomInput').value=n;tries=0;save();startPeer();toast('Novo ID: '+n,'info')}
+function copyTelaLink(){navigator.clipboard.writeText('https://ytmig.github.io/autistostela/?room='+encodeURIComponent(S.room)).then(()=>toast('Link da Tela copiado','success'))}
+function copyArenaLink(){navigator.clipboard.writeText('https://autistoslutas.github.io/?room='+encodeURIComponent(S.room)).then(()=>toast('Link da Arena copiado','success'))}
+function exportState(){const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='autistos-t3-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Estado exportado','success')}
+function importState(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d.w!='object'||!d.w||!Array.isArray(d.hist))throw new Error('Formato inválido');S={...fresh(),...d,room:S.room,players:S.players,tela:S.tela};$('globalVol').value=S.vol;updateGlobalVolLabel(S.vol);publish();toast('Importado com sucesso','success')}catch(err){toast('Falha: '+err.message,'error')};e.target.value=''};r.readAsText(f)}
+function clearAllData(){showConfirm('Apagar TUDO (chaveamento, histórico, luta, config)?',()=>{S={...fresh(),room:S.room,vol:S.vol};publish();toast('Dados limpos','warning')})}
+function copyLog(){navigator.clipboard.writeText(logs.join('\n')).then(()=>toast('Log copiado','success'))}
 
 /* ==================== NARRATIVA ==================== */
-function renderNarrativa() {
-  // Presets
-  const grid = $('presetsGrid');
-  grid.innerHTML = '';
-  Object.entries(PRESETS).forEach(([name, text]) => {
-    const btn = el('button', name, () => sendPreset(text), 'preset-btn');
-    btn.title = text;
-    grid.appendChild(btn);
-  });
-
-  // TTS
-  renderTtsVoice();
-  $('ttsRate').value = S.tts.rate; updateRateLabel(S.tts.rate);
-  $('ttsPitch').value = S.tts.pitch; updatePitchLabel(S.tts.pitch);
-  $('ttsVol').value = S.tts.vol; updateVolLabel(S.tts.vol);
-  $('ttsToggleBtn').textContent = (S.tts.on ? '🗣️' : '🔇') + ' Voz: ' + (S.tts.on ? 'ON' : 'OFF');
-
-  // History
-  const hist = $('messageHistory');
-  hist.innerHTML = '';
-  S.hist.forEach(h => {
-    const entry = el('div', '', () => { $('msgInput').value = h.m; }, 'log-entry');
-    entry.innerHTML = `<span class="log-time">${h.t}</span><span class="log-message">${escapeHtml(h.m)}</span>`;
-    hist.appendChild(entry);
-  });
-}
-
-function sendMessage() {
-  const t = $('msgInput').value.trim();
-  if (!t) return;
-  $('msgInput').value = '';
-  publish(t);
-  showToast('Mensagem enviada', 'success');
-}
-
-function sendPreset(text) {
-  publish(text);
-  showToast('Preset enviado: ' + text.slice(0, 30) + '…', 'success');
-}
-
-function repeatLastMessage() {
-  if (S.message) { sendToAll({ type: 'say', text: S.message }); showToast('Última mensagem repetida', 'info'); }
-}
-
-function hushTela() { sendToAll({ type: 'hush' }); showToast('Comando "calar" enviado', 'info'); }
-
-function toggleTts() { setTts({ on: !S.tts.on }); renderNarrativa(); }
-function setTts(change) { S.tts = { ...S.tts, ...change }; publish(); }
-function setTtsVoice(v) { setTts({ voice: v }); }
-function setTtsRate(v) { setTts({ rate: +v }); }
-function setTtsPitch(v) { setTts({ pitch: +v }); }
-function setTtsVol(v) { setTts({ vol: +v }); }
-function testTts() { sendToAll({ type: 'say', text: 'Narração da arena ativada.' }); showToast('Teste de voz enviado', 'info'); }
-
-function renderTtsVoice() {
-  const tela = S.tela;
-  $('telaStatus').textContent = tela
-    ? `${tela.total} Tela(s) conectada(s), ${tela.ready} com voz liberada`
-    : 'Nenhuma Tela conectada';
-  const sel = $('ttsVoiceSelect');
-  const cur = sel.value;
-  sel.innerHTML = '<option value="">Voz padrão (pt-BR)</option>';
-  (tela ? tela.voices : []).forEach(v => sel.add(new Option(v.name, v.id)));
-  sel.value = cur;
-  if (sel.selectedIndex < 0) sel.value = '';
-}
-
-function updateRateLabel(v) { $('ttsRateVal').textContent = (+v).toFixed(1); }
-function updatePitchLabel(v) { $('ttsPitchVal').textContent = (+v).toFixed(1); }
-function updateVolLabel(v) { $('ttsVolVal').textContent = (+v).toFixed(1); }
-function updateGlobalVolLabel(v) { $('globalVolVal').textContent = (+v).toFixed(2); }
+function renderNarrativa(){const g=$('presetsGrid');g.innerHTML='';Object.entries(PRESETS).forEach(([n,t])=>{const b=el('button',n,()=>sendPreset(t),'preset-btn');b.title=t;g.appendChild(b)})
+renderTtsVoice();$('ttsRate').value=S.tts.rate;updateRateLabel(S.tts.rate);$('ttsPitch').value=S.tts.pitch;updatePitchLabel(S.tts.pitch);$('ttsVol').value=S.tts.vol;updateVolLabel(S.tts.vol);$('ttsToggleBtn').textContent=(S.tts.on?'🗣️':'🔇')+' Voz: '+(S.tts.on?'ON':'OFF')
+const h=$('messageHistory');h.innerHTML='';S.hist.forEach(x=>{const e=el('div','','log-entry');e.innerHTML=`<span class="log-time">${x.t}</span><span class="log-message">${esc(x.m)}</span>`;e.onclick=()=>$('msgInput').value=x.m;h.appendChild(e)})}
+function sendMessage(){const t=$('msgInput').value.trim();if(!t)return;$('msgInput').value='';publish(t);toast('Enviado','success')}
+function sendPreset(t){publish(t);toast('Preset: '+t.slice(0,30)+'…','success')}
+function repeatLastMessage(){if(S.message){sendToAll({type:'say',text:S.message});toast('Repetido','info')}}
+function hushTela(){sendToAll({type:'hush'});toast('Comando "calar" enviado','info')}
+function toggleTts(){setTts({on:!S.tts.on});renderNarrativa()}
+function setTts(c){S.tts={...S.tts,...c};publish()}
+function setTtsVoice(v){setTts({voice:v})}
+function setTtsRate(v){setTts({rate:+v})}
+function setTtsPitch(v){setTts({pitch:+v})}
+function setTtsVol(v){setTts({vol:+v})}
+function testTts(){sendToAll({type:'say',text:'Narração da arena ativada.'});toast('Teste enviado','info')}
+function renderTtsVoice(){const t=S.tela;$('telaStatus').textContent=t?`${t.total} Tela(s), ${t.ready} com voz`:'Nenhuma Tela conectada';const s=$('ttsVoiceSelect'),c=s.value;s.innerHTML='<option value="">Voz padrão (pt-BR)</option>';(t?t.voices:[]).forEach(v=>s.add(new Option(v.name,v.id)));s.value=c;if(s.selectedIndex<0)s.value=''}
+function updateRateLabel(v){$('ttsRateVal').textContent=(+v).toFixed(1)}
+function updatePitchLabel(v){$('ttsPitchVal').textContent=(+v).toFixed(1)}
+function updateVolLabel(v){$('ttsVolVal').textContent=(+v).toFixed(1)}
+function updateGlobalVolLabel(v){$('globalVolVal').textContent=(+v).toFixed(2)}
 
 /* ==================== SOUNDBOARD ==================== */
-function renderSoundboard() {
-  $('localOnly').checked = false; // Default
-  const grid = $('sfxGrid');
-  grid.innerHTML = '';
-  Object.entries(SFX_LIST).forEach(([key, cfg]) => {
-    const btn = el('button', cfg.label, () => playSfx(key), 'sfx-btn');
-    btn.dataset.sfx = key;
-    btn.style.fontSize = '1rem';
-    grid.appendChild(btn);
-  });
-}
-
-function playSfx(name) {
-  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-  ac.resume();
-  const vol = S.vol;
-  const now = ac.currentTime;
-  const o = ac.createOscillator();
-  const g = ac.createGain();
-  const v = ac.createGain();
-  v.gain.value = vol;
-  o.connect(g); g.connect(v); v.connect(ac.destination);
-
-  switch (name) {
-    case 'hit':
-      o.type = 'square'; o.frequency.setValueAtTime(190, now); o.frequency.exponentialRampToValueAtTime(45, now + 0.12);
-      g.gain.setValueAtTime(0.3, now); g.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
-      o.start(now); o.stop(now + 0.12); break;
-    case 'boom':
-      o.type = 'sawtooth'; o.frequency.setValueAtTime(110, now); o.frequency.exponentialRampToValueAtTime(20, now + 0.7);
-      g.gain.setValueAtTime(0.5, now); g.gain.exponentialRampToValueAtTime(0.01, now + 0.7);
-      o.start(now); o.stop(now + 0.7); break;
-    case 'powerup':
-      [260, 390, 520].forEach((f, i) => {
-        const o2 = ac.createOscillator(), g2 = ac.createGain();
-        o2.type = 'triangle'; o2.frequency.setValueAtTime(f, now + i * 0.1); o2.frequency.exponentialRampToValueAtTime(f * 2, now + i * 0.1 + 0.3);
-        g2.gain.setValueAtTime(0.2, now + i * 0.1); g2.gain.exponentialRampToValueAtTime(0.01, now + i * 0.1 + 0.3);
-        o2.connect(g2).connect(ac.destination);
-        o2.start(now + i * 0.1); o2.stop(now + i * 0.1 + 0.3);
-      }); break;
-    case 'ko':
-      [392, 294, 196].forEach((f, i) => {
-        const o2 = ac.createOscillator(), g2 = ac.createGain();
-        o2.type = 'square'; o2.frequency.setValueAtTime(f, now + i * 0.2); o2.frequency.exponentialRampToValueAtTime(f * 0.95, now + i * 0.2 + 0.35);
-        g2.gain.setValueAtTime(0.3, now + i * 0.2); g2.gain.exponentialRampToValueAtTime(0.01, now + i * 0.2 + 0.35);
-        o2.connect(g2).connect(ac.destination);
-        o2.start(now + i * 0.2); o2.stop(now + i * 0.2 + 0.35);
-      }); break;
-    case 'fanfare':
-      [523, 659, 784, 1047].forEach((f, i) => {
-        const o2 = ac.createOscillator(), g2 = ac.createGain();
-        o2.type = 'square'; o2.frequency.setValueAtTime(f, now + i * 0.13);
-        g2.gain.setValueAtTime(0.2, now + i * 0.13); g2.gain.exponentialRampToValueAtTime(0.01, now + i * 0.13 + (i === 3 ? 0.6 : 0.14));
-        o2.connect(g2).connect(ac.destination);
-        o2.start(now + i * 0.13); o2.stop(now + i * 0.13 + (i === 3 ? 0.6 : 0.14));
-      }); break;
-    case 'glitch':
-      for (let i = 0; i < 14; i++) {
-        const o2 = ac.createOscillator(), g2 = ac.createGain();
-        o2.type = i % 2 ? 'square' : 'sawtooth';
-        o2.frequency.setValueAtTime(60 + Math.random() * 1800, now + i * 0.045);
-        o2.frequency.exponentialRampToValueAtTime(40 + Math.random() * 900, now + i * 0.045 + 0.04);
-        g2.gain.setValueAtTime(0.25, now + i * 0.045); g2.gain.exponentialRampToValueAtTime(0.01, now + i * 0.045 + 0.04);
-        o2.connect(g2).connect(ac.destination);
-        o2.start(now + i * 0.045); o2.stop(now + i * 0.045 + 0.04);
-      }; break;
-  }
-  if (!$('localOnly').checked) sendToAll({ type: 'sfx', name, vol: S.vol });
-}
+function renderSoundboard(){$('localOnly').checked=!1;const g=$('sfxGrid');g.innerHTML='';Object.entries(SFX_LIST).forEach(([k,c])=>{const b=el('button',c.label,()=>playSfx(k),'sfx-btn');b.dataset.sfx=k;g.appendChild(b)})}
+function playSfx(n){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const v=S.vol,now=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),v2=ac.createGain();v2.gain.value=v;o.connect(g);g.connect(v2);v2.connect(ac.destination);switch(n){case'hit':o.type='square';o.frequency.setValueAtTime(190,now);o.frequency.exponentialRampToValueAtTime(45,now+.12);g.gain.setValueAtTime(.3,now);g.gain.exponentialRampToValueAtTime(.01,now+.12);o.start(now);o.stop(now+.12);break;case'boom':o.type='sawtooth';o.frequency.setValueAtTime(110,now);o.frequency.exponentialRampToValueAtTime(20,now+.7);g.gain.setValueAtTime(.5,now);g.gain.exponentialRampToValueAtTime(.01,now+.7);o.start(now);o.stop(now+.7);break;case'powerup':[260,390,520].forEach((f,i)=>{const o2=ac.createOscillator(),g2=ac.createGain();o2.type='triangle';o2.frequency.setValueAtTime(f,now+i*.1);o2.frequency.exponentialRampToValueAtTime(f*2,now+i*.1+.3);g2.gain.setValueAtTime(.2,now+i*.1);g2.gain.exponentialRampToValueAtTime(.01,now+i*.1+.3);o2.connect(g2).connect(ac.destination);o2.start(now+i*.1);o2.stop(now+i*.1+.3)});break;case'ko':[392,294,196].forEach((f,i)=>{const o2=ac.createOscillator(),g2=ac.createGain();o2.type='square';o2.frequency.setValueAtTime(f,now+i*.2);o2.frequency.exponentialRampToValueAtTime(f*.95,now+i*.2+.35);g2.gain.setValueAtTime(.3,now+i*.2);g2.gain.exponentialRampToValueAtTime(.01,now+i*.2+.35);o2.connect(g2).connect(ac.destination);o2.start(now+i*.2);o2.stop(now+i*.2+.35)});break;case'fanfare':[523,659,784,1047].forEach((f,i)=>{const o2=ac.createOscillator(),g2=ac.createGain();o2.type='square';o2.frequency.setValueAtTime(f,now+i*.13);g2.gain.setValueAtTime(.2,now+i*.13);g2.gain.exponentialRampToValueAtTime(.01,now+i*.13+(i===3?.6:.14));o2.connect(g2).connect(ac.destination);o2.start(now+i*.13);o2.stop(now+i*.13+(i===3?.6:.14))});break;case'glitch':for(let i=0;i<14;i++){const o2=ac.createOscillator(),g2=ac.createGain();o2.type=i%2?'square':'sawtooth';o2.frequency.setValueAtTime(60+Math.random()*1800,now+i*.045);o2.frequency.exponentialRampToValueAtTime(40+Math.random()*900,now+i*.045+.04);g2.gain.setValueAtTime(.25,now+i*.045);g2.gain.exponentialRampToValueAtTime(.01,now+i*.045+.04);o2.connect(g2).connect(ac.destination);o2.start(now+i*.045);o2.stop(now+i*.045+.04)}};if(!$('localOnly').checked)sendToAll({type:'sfx',name:n,vol:v})}
 
 /* ==================== ARENA ==================== */
-function renderArena() {
-  // Fight select
-  const sel = $('fightSelect');
-  const cur = sel.value;
-  sel.innerHTML = '<option value="">— Escolha uma luta —</option>';
-  buildBracket().forEach(m => {
-    if (m.a !== TBD && m.b !== TBD) {
-      const opt = new Option(`${m.id}: ${m.a} vs ${m.b}`, m.id);
-      sel.add(opt);
-    }
-  });
-  sel.add(new Option('Luta customizada', 'custom'));
-  if (cur) sel.value = cur;
-  $('customFightFields').hidden = sel.value !== 'custom';
-
-  // Active fight info
-  $('activeFightInfo').textContent = S.fight
-    ? `Na Arena: ${S.fight.a} vs ${S.fight.b} (${S.fight.phase})`
-    : 'Nenhuma luta carregada';
-
-  // Combat UI
-  renderCombat();
-}
-
-function toggleCustomFight(val) { $('customFightFields').hidden = val !== 'custom'; }
-
-function loadFight() {
-  const val = $('fightSelect').value;
-  if (!val) return showToast('Selecione uma luta', 'warning');
-  let m;
-  if (val === 'custom') {
-    const a = $('customA').value.trim();
-    const b = $('customB').value.trim();
-    if (!a || !b) return showToast('Digite os dois nomes', 'warning');
-    m = { id: 'X', a, b };
-  } else {
-    m = buildBracket().find(x => x.id === val);
-    if (!m || m.a === TBD || m.b === TBD) return showToast('Luta inválida', 'warning');
-  }
-  if (S.fight && (S.fight.id !== m.id || S.fight.a !== m.a || S.fight.b !== m.b)) S.roles = {};
-  S.fight = newFight(m.id, m.a, m.b);
-  S.queue = [];
-  publish(`⚔️ AGORA NA ARENA: ${m.a} vs ${m.b}!`);
-  playSfx('powerup');
-  renderArena();
-}
-
-function newFight(id, a, b) {
-  const max = Math.max(1, +$('maxHp').value || 100);
-  return { id, a, b, phase: PHASE_LABELS[id[0]] || 'Luta extra', max, hp: [max, max], turn: 0, log: `* ${a} vs ${b}! A batalha começou.`, locked: false, winner: '', seq: Date.now() };
-}
-
-function resetFightHp() {
-  if (!S.fight) return showToast('Carregue uma luta primeiro', 'warning');
-  S.fight = newFight(S.fight.id, S.fight.a, S.fight.b);
-  S.queue = [];
-  publish();
-  renderArena();
-  showToast('HP e turno resetados', 'info');
-}
-
-function renderCombat() {
-  const f = S.fight;
-  const box = $('combatArea');
-  if (!f) { box.innerHTML = '<div class="empty-state" style="padding: 40px;"><div class="empty-icon">⚔️</div><div class="empty-title">Nenhuma luta carregada</div><div class="empty-desc">Selecione uma luta acima para começar</div></div>'; return; }
-
-  let html = '';
-  [f.a, f.b].forEach((name, i) => {
-    const isTurn = f.turn === i && !f.locked && !f.winner;
-    html += `
-      <div class="combat-fighter ${isTurn ? 'active-turn' : ''}">
-        <div class="combat-fighter-header">
-          <div class="combat-fighter-name">
-            ${isTurn ? '<span class="turn-indicator">►</span>' : ''}
-            ${name}${f.players && f.players[i] ? ` <span style="font-size:0.85rem;color:var(--text-dim);font-weight:400;">(${f.players[i]})</span>` : ''}
-          </div>
-        </div>
-        <div class="hp-bar-container">
-          <div class="hp-bar"><div class="hp-bar-fill" style="width:${100 * f.hp[i] / f.max}%"></div></div>
-          <span class="hp-text">HP ${f.hp[i]}/${f.max}</span>
-        </div>
-        <div class="combat-actions">
-          <button class="combat-action-btn" onclick="adjHp(${i}, -10)" ${f.locked || f.winner ? 'disabled' : ''}>-10 HP</button>
-          <button class="combat-action-btn" onclick="adjHp(${i}, 20)" ${f.locked || f.winner ? 'disabled' : ''}>+20 HP</button>
-          <button class="combat-action-btn" onclick="toggleDodge(${i})" ${f.locked || f.winner ? 'disabled' : ''}>🛡️ Desvio</button>
-          <button class="combat-action-btn btn-danger" onclick="declareWinner(${i})" ${f.locked || f.winner ? 'disabled' : ''}>🏆 Vence</button>
-        </div>
-      </div>
-    `;
-  });
-
-  // Queue
-  if (S.queue.length) {
-    html += '<div style="margin-top: 16px;"><strong style="color:var(--gold);font-family:Orbitron,monospace;font-size:0.9rem;">Pedidos Pendentes</strong><div class="queue-list">';
-    S.queue.forEach(q => {
-      const fn = [f.a, f.b][q.side];
-      const actLabel = q.action === 'DODGE' ? `DESVIO (${q.hits} acertos)` : q.action;
-      html += `
-        <div class="queue-item">
-          <div class="queue-info">
-            <span class="queue-fighter">${fn}</span>
-            <span class="queue-action">${actLabel}</span>
-          </div>
-          <div class="queue-actions">
-            <button class="btn queue-btn approve" onclick="approveQueue(${q.side}, '${q.action}', ${q.hits || 0})">✅ Aprovar</button>
-            <button class="btn queue-btn reject" onclick="rejectQueue(${q.side})">❌ Recusar</button>
-          </div>
-        </div>
-      `;
-    });
-    html += '</div></div>';
-  }
-
-  // Turn controls
-  html += `
-    <div class="field-row" style="margin-top: 16px; gap: 10px;">
-      <button class="btn btn-secondary" onclick="passTurn()" ${f.locked || f.winner ? 'disabled' : ''}>⏭️ Passar Turno</button>
-      <button class="btn btn-secondary" onclick="toggleLock()" ${f.winner ? 'disabled' : ''}>${f.locked ? '🔓 Liberar Comandos' : '🔒 Travar Comandos'}</button>
-    </div>
-  `;
-
-  box.innerHTML = html;
-}
-
-function commitFight() { S.fight.seq = Date.now(); publish(); }
-
-function adjHp(side, delta) {
-  if (!S.fight) return;
-  const f = S.fight;
-  f.hp[side] = Math.max(0, Math.min(f.max, f.hp[side] - delta));
-  if (!f.hp[side]) declareWinner(1 - side);
-  commitFight();
-}
-
-function declareWinner(side) {
-  const f = S.fight; f.winner = [f.a, f.b][side];
-  if (buildBracket().some(m => m.id === f.id)) { S.w[f.id] = f.winner; S.message = `🏆 ${f.winner} venceu ${f.id}!`; }
-  S.queue = []; playSfx('fanfare'); commitFight();
-}
-
-function passTurn() { if (S.fight) { S.fight.turn = 1 - S.fight.turn; commitFight(); } }
-function toggleLock() { if (S.fight) { S.fight.locked = !S.fight.locked; S.queue = []; commitFight(); } }
-function toggleDodge(side) {
-  if (!S.fight || S.fight.locked || S.fight.winner) return;
-  S.fight.box = { seq: Date.now(), side };
-  commitFight();
-}
-
-function approveQueue(side, action, hits) {
-  const f = S.fight; if (!f) return;
-  const me = [f.a, f.b][side];
-  S.queue = S.queue.filter(q => q !== S.queue.find(x => x.side === side && x.action === action && (x.hits || 0) === hits));
-  if (action === 'DODGE') { f.log = `* ${me} levou ${hits} acerto(s): -${hits * 5} HP.`; f.hp[side] = Math.max(0, f.hp[side] - hits * 5); if (!f.hp[side]) { f.winner = [f.a, f.b][1 - side]; if (buildBracket().some(m => m.id === f.id)) S.w[f.id] = f.winner; } }
-  else {
-    const dmg = 10 + Math.floor(Math.random() * 26);
-    const actions = {
-      FIGHT: n => `* ${n} atacou e causou ${dmg} de dano!`,
-      ACT: n => `* ${n} elevou a Aura/Ego!`,
-      ITEM: n => `* ${n} tomou uma Pepsi (+20 HP).`,
-      MERCY: n => `* ${n} tentou poupar. O torneio não deixa.`
-    };
-    f.log = actions[action](me);
-    f.turn = 1 - side;
-    if (action === 'FIGHT') { playSfx('hit'); f.hp[1 - side] = Math.max(0, f.hp[1 - side] - dmg); if (!f.hp[1 - side]) { f.winner = f.a; if (buildBracket().some(m => m.id === f.id)) S.w[f.id] = f.winner; } }
-    if (action === 'ITEM') f.hp[side] = Math.min(f.max, f.hp[side] + 20);
-  }
-  commitFight();
-}
-
-function rejectQueue(side) {
-  S.queue = S.queue.filter(q => q.side !== side);
-  commitFight();
-}
-
-function sendDialog() {
-  if (!S.fight) return showToast('Carregue uma luta primeiro', 'warning');
-  const t = $('dialogInput').value.trim();
-  if (!t) return;
-  S.fight.log = '* ' + t;
-  $('dialogInput').value = '';
-  commitFight();
-  showToast('Diálogo enviado', 'success');
-}
+function renderArena(){const s=$('fightSelect'),c=s.value;s.innerHTML='<option value="">— Escolha uma luta —</option>';buildBracket().forEach(m=>{if(m.a!==TBD&&m.b!==TBD){const o=new Option(`${m.id}: ${m.a} vs ${m.b}`,m.id);s.add(o)}});s.add(new Option('Luta customizada','custom'));if(c)s.value=c;$('customFightFields').hidden=s.value!=='custom'
+$('activeFightInfo').textContent=S.fight?`Na Arena: ${S.fight.a} vs ${S.fight.b} (${S.fight.phase})`:'Nenhuma luta carregada'
+renderCombat()
+function renderCombat(){const f=S.fight,b=$('combatArea');if(!f){b.innerHTML='<div class="empty-state" style="padding:30px"><div class="empty-icon">⚔️</div><div class="empty-title">Nenhuma luta</div><div class="empty-desc">Selecione uma luta acima</div></div>';return}
+let h='';[f.a,f.b].forEach((n,i)=>{const T=f.turn===i&&!f.locked&&!f.winner;h+=`<div class="combat-fighter ${T?'active-turn':''}"><div class="combat-fighter-header"><div class="combat-fighter-name">${T?'<span class="turn-indicator">►</span>':''}${n}${f.players&&f.players[i]?`<span style="font-size:.8rem;color:var(--text-dim);font-weight:400;margin-left:8px">(${f.players[i]})</span>`:''}</div></div><div class="hp-bar-container"><div class="hp-bar"><div class="hp-bar-fill" style="width:${100*f.hp[i]/f.max}%"></div></div><span class="hp-text">HP ${f.hp[i]}/${f.max}</span></div><div class="combat-actions"><button class="combat-action-btn" onclick="adjHp(${i},-10)" ${f.locked||f.winner?'disabled':''}>-10 HP</button><button class="combat-action-btn" onclick="adjHp(${i},20)" ${f.locked||f.winner?'disabled':''}>+20 HP</button><button class="combat-action-btn" onclick="toggleDodge(${i})" ${f.locked||f.winner?'disabled':''}>🛡️ Desvio</button><button class="combat-action-btn btn-danger" onclick="declareWinner(${i})" ${f.locked||f.winner?'disabled':''}>🏆 Vence</button></div></div>`})
+if(S.queue.length){h+='<div style="margin-top:12px"><strong style="color:var(--gold);font-family:Orbitron,monospace;font-size:.85rem">Pedidos Pendentes</strong><div class="queue-list">';S.queue.forEach(q=>{const fn=[f.a,f.b][q.side],al=q.action==='DODGE'?`DESVIO (${q.hits} acertos)`:q.action;h+=`<div class="queue-item"><div class="queue-info"><span class="queue-fighter">${fn}</span><span class="queue-action">${al}</span></div><div class="queue-actions"><button class="btn queue-btn approve" onclick="approveQueue(${q.side},'${q.action}',${q.hits||0})">✅ Aprovar</button><button class="btn queue-btn reject" onclick="rejectQueue(${q.side})">❌ Recusar</button></div></div>`});h+='</div></div>'}
+h+=`<div class="field-row" style="margin-top:12px;gap:8px"><button class="btn btn-secondary" onclick="passTurn()" ${f.locked||f.winner?'disabled':''}>⏭️ Passar Turno</button><button class="btn btn-secondary" onclick="toggleLock()" ${f.winner?'disabled':''}>${f.locked?'🔓 Liberar':'🔒 Travar'} Comandos</button></div>`;b.innerHTML=h}}
+function toggleCustomFight(v){$('customFightFields').hidden=v!=='custom'}
+function loadFight(){const v=$('fightSelect').value;if(!v)return toast('Selecione uma luta','warning');let m;if(v==='custom'){const a=$('customA').value.trim(),b=$('customB').value.trim();if(!a||!b)return toast('Digite os dois nomes','warning');m={id:'X',a,b}}else{m=buildBracket().find(x=>x.id===v);if(!m||m.a===TBD||m.b===TBD)return toast('Luta inválida','warning')}
+if(S.fight&&(S.fight.id!==m.id||S.fight.a!==m.a||S.fight.b!==m.b))S.roles={}
+S.fight=newFight(m.id,m.a,m.b);S.queue=[];publish(`⚔️ AGORA NA ARENA: ${m.a} vs ${m.b}!`);playSfx('powerup');renderArena()}
+function newFight(id,a,b){const m=Math.max(1,+$('maxHp').value||100);return{id,a,b,phase:PHASE_LABELS[id[0]]||'Luta extra',max:m,hp:[m,m],turn:0,log:`* ${a} vs ${b}! A batalha começou.`,locked:!1,winner:'',seq:Date.now()}}
+function resetFightHp(){if(!S.fight)return toast('Carregue uma luta','warning');S.fight=newFight(S.fight.id,S.fight.a,S.fight.b);S.queue=[];publish();renderArena();toast('HP/Turno resetados','info')}
+function commitFight(){S.fight.seq=Date.now();publish()}
+function adjHp(s,d){if(!S.fight)return;const f=S.fight;f.hp[s]=Math.max(0,Math.min(f.max,f.hp[s]-d));if(!f.hp[s])declareWinner(1-s);commitFight()}
+function declareWinner(s){const f=S.fight;f.winner=[f.a,f.b][s];if(buildBracket().some(m=>m.id===f.id)){S.w[f.id]=f.winner;S.message=`🏆 ${f.winner} venceu ${f.id}!`}S.queue=[];playSfx('fanfare');commitFight()}
+function passTurn(){if(S.fight){S.fight.turn=1-S.fight.turn;commitFight()}}
+function toggleLock(){if(S.fight){S.fight.locked=!S.fight.locked;S.queue=[];commitFight()}}
+function toggleDodge(s){if(!S.fight||S.fight.locked||S.fight.winner)return;S.fight.box={seq:Date.now(),side:s};commitFight()}
+function approveQueue(s,a,h){const f=S.fight;if(!f)return;const n=[f.a,f.b][s];S.queue=S.queue.filter(q=>q!==S.queue.find(x=>x.side===s&&x.action===a&&(x.hits||0)===h));if(a==='DODGE'){f.log=`* ${n} levou ${h} acerto(s): -${h*5} HP.`;f.hp[s]=Math.max(0,f.hp[s]-h*5);if(!f.hp[s]){f.winner=[f.a,f.b][1-s];if(buildBracket().some(m=>m.id===f.id))S.w[f.id]=f.winner}}else{const dmg=10+Math.floor(Math.random()*26);const acts={FIGHT:n=>`* ${n} atacou e causou ${dmg} de dano!`,ACT:n=>`* ${n} elevou a Aura/Ego!`,ITEM:n=>`* ${n} tomou uma Pepsi (+20 HP).`,MERCY:n=>`* ${n} tentou poupar. O torneio não deixa.`};f.log=acts[a](n);f.turn=1-s;if(a==='FIGHT'){playSfx('hit');f.hp[1-s]=Math.max(0,f.hp[1-s]-dmg);if(!f.hp[1-s]){f.winner=f.a;if(buildBracket().some(m=>m.id===f.id))S.w[f.id]=f.winner}}if(a==='ITEM')f.hp[s]=Math.min(f.max,f.hp[s]+20)}commitFight()}
+function rejectQueue(s){S.queue=S.queue.filter(q=>q.side!==s);commitFight()}
+function sendDialog(){if(!S.fight)return toast('Carregue uma luta','warning');const t=$('dialogInput').value.trim();if(!t)return;S.fight.log='* '+t;$('dialogInput').value='';commitFight();toast('Diálogo enviado','success')}
 
 /* ==================== BRACKET VISUAL ==================== */
-function renderBracket() {
-  const all = buildBracket();
-  const visual = $('bracketVisual');
-  const empty = $('bracketEmpty');
-  const hasAny = all.some(m => m.a !== TBD && m.b !== TBD);
-  empty.hidden = hasAny;
-  visual.innerHTML = '';
-
-  if (!hasAny) return;
-
-  const rounds = [
-    { matches: all.slice(0, 4), label: 'Quartas de Final', class: '' },
-    { matches: all.slice(4, 6), label: 'Semifinal', class: 'semi' },
-    { matches: all.slice(6, 7), label: 'Final', class: 'final' }
-  ];
-
-  rounds.forEach(r => {
-    const col = el('div', '', null, 'bracket-round');
-    col.append(el('div', r.label, null, 'round-label'));
-    r.matches.forEach(m => {
-      const match = el('div', '', null, 'bracket-match ' + r.class);
-      const header = el('div', '', null, 'match-header-row');
-      header.append(el('span', m.id, null, 'match-id-label'));
-      if (m.winner) {
-        header.append(el('button', 'limpar', () => { delete S.w[m.id]; publish(); }, 'match-clear-btn'));
-      }
-      match.append(header);
-
-      const fighters = el('div', '', null, 'match-fighters');
-      const isAWinner = m.winner === m.a;
-      const isBWinner = m.winner === m.b;
-
-      // Fighter A
-      const slotA = el('div', '', null, 'fighter-slot');
-      const btnA = el('button', m.a, () => setWinner(m, m.a), 'fighter-name-btn' + (isAWinner ? ' winner' : ''));
-      btnA.disabled = m.a === TBD;
-      slotA.append(btnA);
-      if (S.fight && S.fight.id === m.id && S.fight.players && S.fight.players[0]) {
-        slotA.append(el('span', S.fight.players[0], null, 'fighter-player'));
-      }
-      fighters.append(slotA);
-
-      // VS
-      fighters.append(el('span', 'VS', null, 'vs-center'));
-
-      // Fighter B
-      const slotB = el('div', '', null, 'fighter-slot right');
-      const btnB = el('button', m.b, () => setWinner(m, m.b), 'fighter-name-btn' + (isBWinner ? ' winner' : ''));
-      btnB.disabled = m.b === TBD;
-      slotB.append(btnB);
-      if (S.fight && S.fight.id === m.id && S.fight.players && S.fight.players[1]) {
-        slotB.append(el('span', S.fight.players[1], null, 'fighter-player'));
-      }
-      fighters.append(slotB);
-
-      match.append(fighters);
-
-      if (m.winner) {
-        match.append(el('div', '', null, 'match-winner').append(
-          el('span', '🏆 Vencedor: ' + m.winner, null, 'winner-tag')
-        ));
-      }
-
-      visual.appendChild(match);
-    });
-  });
-}
-
-function exportBracket() {
-  const data = { w: S.w, hist: S.hist };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'bracket-' + Date.now() + '.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  showToast('Chaveamento exportado', 'success');
-}
-
-function importBracket(e) {
-  const file = e.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const d = JSON.parse(reader.result);
-      if (!d || typeof d.w !== 'object' || !Array.isArray(d.hist)) throw new Error('Formato inválido');
-      S.w = d.w; S.hist = d.hist; publish(); showToast('Chaveamento importado', 'success');
-    } catch (err) { showToast('Falha ao importar: ' + err.message, 'error'); }
-    e.target.value = '';
-  };
-  reader.readAsText(file);
-}
-
-function resetBracket() {
-  showConfirm('Resetar chaveamento e histórico de mensagens?', () => {
-    S = { ...freshState(), room: S.room, vol: S.vol, players: S.players, tts: S.tts, tela: S.tela };
-    publish(); showToast('Chaveamento resetado', 'warning');
-  });
-}
+function renderBracket(){const a=buildBracket(),v=$('bracketVisual'),e=$('bracketEmpty');const h=a.some(m=>m.a!==TBD&&m.b!==TBD);e.hidden=h;v.innerHTML='';if(!h)return
+const r=[{m:a.slice(0,4),l:'Quartas de Final',c:''},{m:a.slice(4,6),l:'Semifinal',c:'semi'},{m:a.slice(6,7),l:'Final',c:'final'}]
+r.forEach(x=>{const c=el('div','','','bracket-round');c.append(el('div',x.l,null,'round-label'));x.m.forEach(m=>{const mt=el('div','','','bracket-match '+x.c),hr=el('div','','','match-header-row');hr.append(el('span',m.id,null,'match-id-label'));if(m.winner)hr.append(el('button','limpar',()=>{delete S.w[m.id];publish()},'match-clear-btn'));mt.append(hr);const fs=el('div','','','match-fighters'),AW=m.winner===m.a,BW=m.winner===m.b;const sA=el('div','','','fighter-slot'),bA=el('button',m.a,()=>setWinner(m,m.a),'fighter-name-btn'+(AW?' winner':''));bA.disabled=m.a===TBD;sA.append(bA);if(S.fight&&S.fight.id===m.id&&S.fight.players&&S.fight.players[0])sA.append(el('span',S.fight.players[0],null,'fighter-player'));fs.append(sA);fs.append(el('span','VS',null,'vs-center'));const sB=el('div','','','fighter-slot right'),bB=el('button',m.b,()=>setWinner(m,m.b),'fighter-name-btn'+(BW?' winner':''));bB.disabled=m.b===TBD;sB.append(bB);if(S.fight&&S.fight.id===m.id&&S.fight.players&&S.fight.players[1])sB.append(el('span',S.fight.players[1],null,'fighter-player'));fs.append(sB);mt.append(fs);if(m.winner){const wd=el('div','','','match-winner-display');wd.append(el('span','🏆 Vencedor: '+m.winner,null,'winner-tag'));mt.append(wd)}v.appendChild(mt)})})}
+function exportBracket(){const b=new Blob([JSON.stringify({w:S.w,hist:S.hist},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='bracket-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Exportado','success')}
+function importBracket(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d.w!='object'||!Array.isArray(d.hist))throw new Error('Formato inválido');S.w=d.w;S.hist=d.hist;publish();toast('Importado','success')}catch(err){toast('Falha: '+err.message,'error')};e.target.value=''};r.readAsText(f)}
+function resetBracket(){showConfirm('Resetar chaveamento e histórico?',()=>{S={...fresh(),room:S.room,vol:S.vol,players:S.players,tts:S.tts,tela:S.tela};publish();toast('Resetado','warning')})}
 
 /* ==================== PLAYERS ==================== */
-function renderPlayers() {
-  const box = $('playersList');
-  const empty = $('playersEmpty');
-  if (!S.players.length) { box.innerHTML = ''; empty.hidden = false; return; }
-  empty.hidden = true;
-  box.innerHTML = '';
-  S.players.forEach(p => {
-    const row = el('div', '', null, 'field-row');
-    row.style.alignItems = 'center'; row.style.padding = '12px'; row.style.background = 'var(--bg-elevated)'; row.style.border = '1px solid var(--border)'; row.style.borderRadius = 'var(--radius-sm)'; row.style.marginBottom = '10px';
-    const sel = el('select', '', null, 'grow');
-    ['Espectador', 'Lutador 1', 'Lutador 2'].forEach((t, i) => sel.add(new Option(t, i - 1)));
-    sel.value = slotOf(p.pid);
-    sel.onchange = () => setRole(p.pid, +sel.value);
-    row.append(el('span', `🟢 ${p.name} · ${p.peer.slice(0, 8)}`, null, 'grow'));
-    row.append(sel);
-    box.append(row);
-  });
-}
-
-function slotOf(pid) { return [0, 1].find(i => S.roles[i] === pid) ?? -1; }
-function setRole(pid, slot) {
-  const old = slotOf(pid); if (old >= 0) delete S.roles[old];
-  if (slot >= 0) S.roles[slot] = pid;
-  S.queue = S.queue.filter(q => q.side !== old && q.side !== slot);
-  if (S.fight) S.fight.seq = Date.now();
-  publish();
-}
+function renderPlayers(){const b=$('playersList'),e=$('playersEmpty');if(!S.players.length){b.innerHTML='';e.hidden=!1;return}e.hidden=!0;b.innerHTML='';S.players.forEach(p=>{const r=el('div','','','field-row');r.style.cssText='align-items:center;padding:10px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px';const s=el('select','','','grow');['Espectador','Lutador 1','Lutador 2'].forEach((t,i)=>s.add(new Option(t,i-1)));s.value=slotOf(p.pid);s.onchange=()=>setRole(p.pid,+s.value);r.append(el('span',`🟢 ${p.name} · ${p.peer.slice(0,8)}`,null,'grow'));r.append(s);b.append(r)})}
+function slotOf(p){return[0,1].find(i=>S.roles[i]===p)??-1}
+function setRole(p,s){const o=slotOf(p);if(o>=0)delete S.roles[o];if(s>=0)S.roles[s]=p;S.queue=S.queue.filter(q=>q.side!==o&&q.side!==s);if(S.fight)S.fight.seq=Date.now();publish()}
 
 /* ==================== TOOLS ==================== */
-function renderTools() {
-  const info = $('roomInfo');
-  info.innerHTML = `
-    ID da Sala: ${S.room}<br>
-    Host: ${CO ? 'Não (Co-admin)' : (peer && peer.open ? 'Sim (ID: ' + peer.id + ')' : 'Não conectado')}<br>
-    Peers conectados: ${conns.filter(c => c.open).length}<br>
-    Co-admins: ${conns.filter(c => c.admin && c.open).length}<br>
-    Jogadores: ${S.players.length}<br>
-    Telas: ${S.tela ? S.tela.total : 0} (${S.tela ? S.tela.ready : 0} com voz)<br>
-    Luta ativa: ${S.fight ? S.fight.id + ' (' + S.fight.a + ' vs ' + S.fight.b + ')' : 'Nenhuma'}<br>
-    TTS: ${S.tts.on ? 'ON' : 'OFF'} · Voz: ${S.tts.voice || 'padrão'} · Vel: ${S.tts.rate} · Tom: ${S.tts.pitch} · Vol: ${S.tts.vol}
-  `;
-
-  $('statPlayers').textContent = S.players.length;
-  $('statTelas').textContent = S.tela ? S.tela.total : 0;
-  $('statAdmins').textContent = conns.filter(c => c.admin && c.open).length;
-  $('statMatches').textContent = buildBracket().filter(m => m.winner).length;
-}
-
-function clearLog() { logs = []; renderLog(); showToast('Log limpo', 'info'); }
-function copyFullLog() { navigator.clipboard.writeText(logs.join('\n')).then(() => showToast('Log completo copiado', 'success')); }
+function renderTools(){$('roomInfo').innerHTML=`ID: ${S.room}<br>Host: ${CO?'Não (Co-admin)':(peer&&peer.open?'Sim (ID: '+peer.id+')':'Não conectado')}<br>Peers: ${conns.filter(c=>c.open).length}<br>Co-admins: ${conns.filter(c=>c.admin&&c.open).length}<br>Jogadores: ${S.players.length}<br>Telas: ${S.tela?S.tela.total:0} (${S.tela?S.tela.ready:0} com voz)<br>Luta: ${S.fight?S.fight.id+' ('+S.fight.a+' vs '+S.fight.b+')':'Nenhuma'}<br>TTS: ${S.tts.on?'ON':'OFF'} · Voz: ${S.tts.voice||'padrão'} · Vel: ${S.tts.rate} · Tom: ${S.tts.pitch} · Vol: ${S.tts.vol}`;$('statPlayers').textContent=S.players.length;$('statTelas').textContent=S.tela?S.tela.total:0;$('statAdmins').textContent=conns.filter(c=>c.admin&&c.open).length;$('statMatches').textContent=buildBracket().filter(m=>m.winner).length}
+function clearLog(){logs=[];renderLog();toast('Log limpo','info')}
+function copyFullLog(){navigator.clipboard.writeText(logs.join('\n')).then(()=>toast('Log copiado','success'))}
 
 /* ==================== HELPERS ==================== */
-function refreshAll() {
-  if (CO) return;
-  S.players = conns.filter(c => c.open && c.player).map(c => ({ ...c.player, peer: c.peer }));
-  const telas = conns.filter(c => c.open && c.tela).map(c => c.tela);
-  S.tela = telas.length ? { total: telas.length, ready: telas.filter(t => t.ready && t.tts).length, voices: telas.flatMap(t => t.voices).filter((v, i, a) => a.findIndex(x => x.id === v.id) === i) } : null;
-  publish();
-}
+function refreshAll(){if(CO)return;S.players=conns.filter(c=>c.open&&c.player).map(c=>({...c.player,peer:c.peer}));const t=conns.filter(c=>c.open&&c.tela).map(c=>c.tela);S.tela=t.length?{total:t.length,ready:t.filter(x=>x.ready&&x.tts).length,voices:t.flatMap(x=>x.voices).filter((v,i,a)=>a.findIndex(x=>x.id===v.id)===i)}:null;publish()}
+function handleJoin(c,d){if(typeof d.pid!=='string'||typeof d.name!=='string')return;conns.forEach(o=>{if(o!==c&&o.player&&o.player.pid===d.pid){o.player=null;o.close()}});c.player={pid:d.pid,name:d.name.trim().slice(0,20)||'Anônimo'};refreshAll()}
+function handleAction(c,d){if(!c.player||S.roles[d.side]!==c.player.pid)return;const f=S.fight,i=d.side;if(!f||f.locked||f.winner||d.id!==f.id||(i!==0&&i!==1))return;if(d.action!=='DODGE'&&(!ACTIONS[d.action]||i!==f.turn))return;S.queue=[...S.queue.filter(q=>q.side!==i),{side:i,action:d.action,hits:Math.max(0,Math.min(8,d.hits|0))}];publish()}
+const ACTIONS={FIGHT:(n,d)=>`* ${n} atacou e causou ${d} de dano!`,ACT:n=>`* ${n} elevou a Aura/Ego!`,ITEM:n=>`* ${n} tomou uma Pepsi (+20 HP).`,MERCY:n=>`* ${n} tentou poupar. O torneio não deixa.`}
+function sendRoles(){conns.filter(c=>c.open&&c.player).forEach(c=>c.send({type:'role',slot:slotOf(c.player.pid)}))}
+function syncRoles(){if(S.fight)S.fight.players=[0,1].map(i=>S.players.find(p=>p.pid===S.roles[i])?.name||'')}
 
-function handleJoin(c, d) {
-  if (typeof d.pid !== 'string' || typeof d.name !== 'string') return;
-  conns.forEach(o => { if (o !== c && o.player && o.player.pid === d.pid) { o.player = null; o.close(); } });
-  c.player = { pid: d.pid, name: d.name.trim().slice(0, 20) || 'Anônimo' };
-  refreshAll();
-}
-
-function handleAction(c, d) {
-  if (!c.player || S.roles[d.side] !== c.player.pid) return;
-  const f = S.fight, i = d.side;
-  if (!f || f.locked || f.winner || d.id !== f.id || (i !== 0 && i !== 1)) return;
-  if (d.action !== 'DODGE' && (!ACTIONS[d.action] || i !== f.turn)) return;
-  S.queue = [...S.queue.filter(q => q.side !== i), { side: i, action: d.action, hits: Math.max(0, Math.min(8, d.hits | 0)) }];
-  publish();
-}
-
-const ACTIONS = {
-  FIGHT: (n, d) => `* ${n} atacou e causou ${d} de dano!`,
-  ACT: n => `* ${n} elevou a Aura/Ego!`,
-  ITEM: n => `* ${n} tomou uma Pepsi (+20 HP).`,
-  MERCY: n => `* ${n} tentou poupar. O torneio não deixa.`
-};
-
-function sendRoles() {
-  conns.filter(c => c.open && c.player).forEach(c => c.send({ type: 'role', slot: slotOf(c.player.pid) }));
-}
-
-function syncRoles() {
-  if (S.fight) S.fight.players = [0, 1].map(i => S.players.find(p => p.pid === S.roles[i])?.name || '');
-}
-
-let confirmCallback = null;
-function showConfirm(msg, cb) {
-  confirmCallback = cb;
-  $('confirmText').textContent = msg;
-  $('confirmModal').classList.add('visible');
-}
-function closeConfirmModal() { $('confirmModal').classList.remove('visible'); confirmCallback = null; }
-$('confirmActionBtn').onclick = () => { if (confirmCallback) confirmCallback(); closeConfirmModal(); };
-
-function escapeHtml(s) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
+let confirmCallback=null
+function showConfirm(m,cb){confirmCallback=cb;$('confirmText').textContent=m;$('confirmModal').classList.add('visible')}
+function closeConfirmModal(){$('confirmModal').classList.remove('visible');confirmCallback=null}
+$('confirmActionBtn').onclick=()=>{if(confirmCallback)confirmCallback();closeConfirmModal()}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 
 /* ==================== INIT ==================== */
-if (hasAuth()) openPanel();
-
-// Heartbeat
-setInterval(() => {
-  if (CO) return;
-  conns.forEach(c => {
-    if (c.player && Date.now() - c.last > 15000) { c.player = null; c.close(); refreshAll(); }
-    else if (c.open) c.send({ type: 'ping' });
-  });
-}, 4000);
-
-addEventListener('beforeunload', () => { if (peer) peer.destroy(); });
-
-// Keyboard shortcuts
-addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
-  if (e.key === 'Escape') { closeConfirmModal(); $('sidebar').classList.remove('open'); $('sidebarOverlay').classList.remove('visible'); }
-  if (e.key === ' ' && $('audioUnlock')?.classList?.contains('visible')) { /* handled by tela */ }
-});
+if(hasAuth())openPanel()
+setInterval(()=>{if(CO)return;conns.forEach(c=>{if(c.player&&Date.now()-c.last>15000){c.player=null;c.close();refreshAll()}else if(c.open)c.send({type:'ping'})})},4000)
+addEventListener('beforeunload',()=>{if(peer)peer.destroy()})
+addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(e.key==='Escape'){closeConfirmModal();$('sidebar').classList.remove('open');$('sidebarOverlay').classList.remove('visible')}})
 </script>
 </body>
 </html>
