@@ -82,6 +82,11 @@ ul{list-style:none}li{padding:4px 0;border-bottom:1px solid var(--line);cursor:p
   </div>
 
   <section>
+    <h2>Conectados na sala</h2>
+    <div id="players"></div>
+  </section>
+
+  <section>
     <h2>Combate na Arena</h2>
     <label>HP inicial <input type="number" id="max" value="100" style="width:90px"></label>
     <div id="combat"></div>
@@ -121,7 +126,7 @@ const PRESETS={
  'Pepsi':'🥤 Intervalo oficial: alguém sacou uma Pepsi.'
 };
 const SFX={hit:'💥 Soco',boom:'💣 Explosão',powerup:'⚡ Henshin',ko:'🔔 K.O.',fanfare:'🏆 Vitória',glitch:'📺 Glitch/AM'};
-const fresh=()=>({w:{},message:'Quartas de Final: aguardando início...',hist:[],fight:null,queue:[],room:DEFAULT_ID,vol:.6});
+const fresh=()=>({w:{},message:'Quartas de Final: aguardando início...',hist:[],fight:null,queue:[],roles:{},players:[],room:DEFAULT_ID,vol:.6});
 
 let S=fresh(), peer=null, conns=[], timer=null, tries=0, opened=false, ac=null, logs=[];
 try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
@@ -129,6 +134,8 @@ const urlRoom=new URLSearchParams(location.search).get('room');
 S.room=urlRoom||DEFAULT_ID;
 if(S.fight&&!S.fight.hp) S.fight=null;
 S.queue=S.queue||[];
+S.roles=S.roles||{};
+S.players=[];
 
 function log(t){
   logs.push(`[${new Date().toLocaleTimeString('pt-BR')}] ${t}`);
@@ -164,7 +171,7 @@ function note(t){log(t);status()}
 
 function start(){
   clearTimeout(timer); timer=null; opened=false;
-  const old=peer; peer=null; conns=[]; host=null;
+  const old=peer; peer=null; conns=[]; host=null; if(!CO) S.players=[];
   if(old) old.destroy();
   if(!window.Peer) return note('PeerJS não carregou. Verifique internet/bloqueador e recarregue.');
   let p;
@@ -183,24 +190,27 @@ function start(){
   p.on('connection',c=>{
     if(p!==peer)return;
     c.on('open',()=>{
+      c.last=Date.now();
       conns.push(c);
       send(stateMsg(),c);
       send({type:'arena',fight:S.fight},c);
       note('Peer conectado');
     });
     c.on('data',d=>{
-      if(d&&d.type==='action') return receive(d);
+      c.last=Date.now();
+      if(d&&d.type==='hello') return join(c,d);
+      if(d&&d.type==='action') return receive(c,d);
       if(!d||d.type!=='co'||d.key!==SENHA)return;
       c.admin=true;
-      if(d.S&&d.S.w&&Array.isArray(d.S.hist)){Object.assign(S,d.S);publish()}
+      if(d.S&&d.S.w&&Array.isArray(d.S.hist)){Object.assign(S,d.S,{players:S.players});publish()}
       else if(d.data){if(d.data.type==='sfx')play(d.data.name);send(d.data)}
       else syncCo();
     });
-    c.on('close',()=>note('Peer saiu'));
+    c.on('close',()=>{if(p===peer){note('Peer saiu');refresh()}});
     c.on('error',e=>note('Erro no peer: '+e.message));
   });
 }
-const shared=()=>({w:S.w,message:S.message,hist:S.hist,fight:S.fight,queue:S.queue});
+const shared=()=>({w:S.w,message:S.message,hist:S.hist,fight:S.fight,queue:S.queue,roles:S.roles,players:S.players});
 function toHost(extra){
   if(!host||!host.open) return note('Sem conexão com o host: ação não enviada');
   host.send({type:'co',key:SENHA,...extra});
@@ -239,9 +249,10 @@ function publish(msg){
     S.message=msg;
     S.hist=[{t:new Date().toLocaleTimeString('pt-BR'),m:msg},...S.hist].slice(0,30);
   }
+  syncRoles();
   render(); save();
   if(CO) return toHost({S:shared()});
-  send(stateMsg()); send({type:'arena',fight:S.fight}); syncCo();
+  send(stateMsg()); send({type:'arena',fight:S.fight}); sendRoles(); syncCo();
 }
 function sendMsg(){
   const t=$('msg').value.trim();
@@ -256,6 +267,7 @@ function setWinner(m,name){
   sfx('fanfare');
 }
 function render(){
+  renderPlayers();
   renderCombat();
   const all=bracket(), box=$('bracket');
   box.textContent='';
@@ -266,8 +278,9 @@ function render(){
       const d=el('div','',null,'match'), head=el('small',m.id);
       if(m.winner) head.append(el('button','limpar',()=>{delete S.w[m.id];publish()}));
       d.append(head);
-      [m.a,m.b].forEach(n=>{
-        const b=el('button',n,()=>setWinner(m,n),m.winner===n?'win':'');
+      [m.a,m.b].forEach((n,k)=>{
+        const who=S.fight&&S.fight.id===m.id&&S.fight.players?S.fight.players[k]:'';
+        const b=el('button',who?`${n} · ${who}`:n,()=>setWinner(m,n),m.winner===n?'win':'');
         b.disabled=m.a===TBD||m.b===TBD;
         d.append(b);
       });
@@ -294,6 +307,7 @@ function loadFight(){
   const v=$('fight').value;
   const m=v==='custom'?{id:'X',a:$('ca').value.trim(),b:$('cb').value.trim()}:bracket().find(x=>x.id===v);
   if(!m||!m.a||!m.b||m.a===TBD||m.b===TBD) return alert('Escolha os dois lutadores.');
+  if(S.fight&&(S.fight.id!==m.id||S.fight.a!==m.a||S.fight.b!==m.b)) S.roles={};
   S.fight=newFight(m.id,m.a,m.b);
   S.queue=[];
   publish(`⚔️ AGORA NA ARENA: ${m.a} vs ${m.b}!`);
@@ -316,7 +330,45 @@ function hit(i,v){
   f.hp[i]=Math.max(0,Math.min(f.max,f.hp[i]-v));
   if(!f.hp[i]) win(1-i);
 }
-function receive(d){
+const slotOf=pid=>[0,1].find(i=>S.roles[i]===pid)??-1;
+function syncRoles(){
+  if(S.fight) S.fight.players=[0,1].map(i=>S.players.find(p=>p.pid===S.roles[i])?.name||'');
+}
+function sendRoles(){conns.filter(c=>c.open&&c.player).forEach(c=>c.send({type:'role',slot:slotOf(c.player.pid)}))}
+function refresh(){
+  if(CO)return;
+  S.players=conns.filter(c=>c.open&&c.player).map(c=>({...c.player,peer:c.peer}));
+  publish();
+}
+function join(c,d){
+  if(typeof d.pid!=='string'||typeof d.name!=='string')return;
+  conns.forEach(o=>{if(o!==c&&o.player&&o.player.pid===d.pid){o.player=null;o.close()}});
+  c.player={pid:d.pid,name:d.name.trim().slice(0,20)||'Anônimo'};
+  refresh();
+}
+function setRole(pid,slot){
+  const old=slotOf(pid);
+  if(old>=0) delete S.roles[old];
+  if(slot>=0) S.roles[slot]=pid;
+  S.queue=S.queue.filter(q=>q.side!==old&&q.side!==slot);
+  if(S.fight) S.fight.seq=Date.now();
+  publish();
+}
+function renderPlayers(){
+  const box=$('players');
+  box.textContent='';
+  if(!S.players.length) return box.append('Ninguém conectado.');
+  S.players.forEach(p=>{
+    const r=el('div','',null,'row'), sel=el('select','');
+    ['Espectador','Lutador 1','Lutador 2'].forEach((t,i)=>sel.add(new Option(t,i-1)));
+    sel.value=slotOf(p.pid);
+    sel.onchange=()=>setRole(p.pid,+sel.value);
+    r.append(el('span',`🟢 ${p.name} · ${p.peer.slice(0,8)}`,null,'grow'),sel);
+    box.append(r);
+  });
+}
+function receive(c,d){
+  if(!c.player||S.roles[d.side]!==c.player.pid)return;
   const f=S.fight, i=d.side;
   if(!f||f.locked||f.winner||d.id!==f.id||(i!==0&&i!==1))return;
   if(d.action!=='DODGE'&&(!ACTIONS[d.action]||i!==f.turn))return;
@@ -350,7 +402,7 @@ function renderCombat(){
     const r=el('div','',null,'row'), hp=el('input','');
     hp.type='number'; hp.value=f.hp[i]; hp.style.width='80px';
     hp.onchange=()=>{hit(i,f.hp[i]-(+hp.value||0));commit()};
-    r.append(el('b',`${f.turn===i?'❤ ':''}${n}`,null,'grow'),hp,
+    r.append(el('b',`${f.turn===i?'❤ ':''}${n}${f.players&&f.players[i]?` (${f.players[i]})`:''}`,null,'grow'),hp,
       el('button','-10',()=>{hit(i,10);commit()}),
       el('button','+20',()=>{hit(i,-20);commit()}),
       el('button','Desvio',()=>{f.box={seq:Date.now(),side:i};commit()}),
@@ -461,7 +513,7 @@ $('file').onchange=async e=>{
   try{
     const d=JSON.parse(await e.target.files[0].text());
     if(!d||typeof d.w!=='object'||!d.w||!Array.isArray(d.hist)) throw Error('formato inválido');
-    S={...fresh(),...d,room:S.room};
+    S={...fresh(),...d,room:S.room,players:S.players};
     $('vol').value=S.vol;
     publish();
   }catch(err){alert('Falha ao importar: '+err.message)}
@@ -469,10 +521,14 @@ $('file').onchange=async e=>{
 };
 $('reset').onclick=()=>{
   if(!confirm('Resetar chave e histórico?'))return;
-  S={...fresh(),room:S.room,vol:S.vol};
+  S={...fresh(),room:S.room,vol:S.vol,players:S.players};
   publish();
 };
-setInterval(()=>{if(!CO)conns.forEach(c=>c.open&&c.send({type:'ping'}))},4000);
+setInterval(()=>{if(CO)return;
+  conns.forEach(c=>{
+    if(c.player&&Date.now()-c.last>15000){c.player=null;c.close();refresh()}
+    else if(c.open)c.send({type:'ping'});
+  })},4000);
 addEventListener('beforeunload',()=>{if(peer)peer.destroy()});
 if(hasAuth()) openPanel();
 </script>
