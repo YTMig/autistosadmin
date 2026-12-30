@@ -43,12 +43,15 @@ ul{list-style:none}li{padding:4px 0;border-bottom:1px solid var(--line);cursor:p
 <div id="login">
   <h1>Acesso Admin</h1>
   <div class="row"><input id="pass" type="password" class="grow" placeholder="Senha"><button id="enter" class="go">Entrar</button></div>
+  <div class="row"><label><input type="checkbox" id="remember"> Lembrar senha neste navegador</label></div>
   <p id="err" class="bad"></p>
+  <small>Site estático (GitHub Pages): senha e cookie no front-end são só conveniência, não segurança criptográfica.</small>
 </div>
 
 <main hidden>
   <div class="warn">⚠️ Spoiler: tudo que você enviar aparece ao vivo na Tela da call e na Arena.</div>
   <h1>Autistos Adventure 2 — Temporada 3</h1>
+  <div class="row" style="margin:0 0 12px"><button id="logout">Sair / Limpar cookie</button></div>
 
   <section>
     <h2>Conexão P2P</h2>
@@ -402,13 +405,21 @@ function setRoom(id){
   S.room=$('room').value=id; tries=0; save(); start();
 }
 
-function login(){
-  if($('pass').value!==SENHA) return $('err').textContent='Senha incorreta.';
+const COOKIE='aa_admin_auth', TOKEN=btoa(SENHA);
+const setAuth=(value,maxAge)=>document.cookie=`${COOKIE}=${value}; Path=/; SameSite=Lax${maxAge===undefined?'':'; Max-Age='+maxAge}`;
+const hasAuth=()=>document.cookie.split('; ').includes(`${COOKIE}=${TOKEN}`);
+function openPanel(){
   $('login').hidden=true;
   document.querySelector('main').hidden=false;
   $('room').value=S.room; $('vol').value=S.vol;
   render(); save(); start();
 }
+function login(){
+  if($('pass').value!==SENHA) return $('err').textContent='Senha incorreta.';
+  setAuth(TOKEN,$('remember').checked?7*24*60*60:undefined);
+  openPanel();
+}
+$('logout').onclick=()=>{setAuth('',0); location.reload()};
 $('enter').onclick=login;
 $('pass').onkeydown=e=>{if(e.key==='Enter')login()};
 $('send').onclick=sendMsg;
@@ -463,6 +474,7 @@ $('reset').onclick=()=>{
 };
 setInterval(()=>{if(!CO)conns.forEach(c=>c.open&&c.send({type:'ping'}))},4000);
 addEventListener('beforeunload',()=>{if(peer)peer.destroy()});
+if(hasAuth()) openPanel();
 </script>
 </body>
 </html>
