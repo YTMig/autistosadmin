@@ -399,6 +399,7 @@ function slotOf(p){return[0,1].find(i=>S.roles[i]===p)??-1}
 function setRole(p,s){const o=slotOf(p);if(o>=0)delete S.roles[o];if(s>=0)S.roles[s]=p;S.queue=S.queue.filter(q=>q.side!==o&&q.side!==s);if(S.fight)S.fight.seq=Date.now();publish()}
 
 /* ==================== TOOLS ==================== */
+function resetTournament(){showConfirm('Resetar torneio (chaveamento, luta atual e histórico)?',()=>{S={...fresh(),room:S.room,vol:S.vol,players:S.players,tts:S.tts,tela:S.tela};publish();toast('Torneio resetado','warning')})}
 function renderTools(){$('roomInfo').innerHTML=`ID: ${S.room}<br>Host: ${CO?'Não (Co-admin)':(peer&&peer.open?'Sim (ID: '+peer.id+')':'Não conectado')}<br>Peers: ${conns.filter(c=>c.open).length}<br>Co-admins: ${conns.filter(c=>c.admin&&c.open).length}<br>Jogadores: ${S.players.length}<br>Telas: ${S.tela?S.tela.total:0} (${S.tela?S.tela.ready:0} com voz)<br>Luta: ${S.fight?S.fight.id+' ('+S.fight.a+' vs '+S.fight.b+')':'Nenhuma'}<br>TTS: ${S.tts.on?'ON':'OFF'} · Voz: ${S.tts.voice||'padrão'} · Vel: ${S.tts.rate} · Tom: ${S.tts.pitch} · Vol: ${S.tts.vol}`;$('statPlayers').textContent=S.players.length;$('statTelas').textContent=S.tela?S.tela.total:0;$('statAdmins').textContent=conns.filter(c=>c.admin&&c.open).length;$('statMatches').textContent=buildBracket().filter(m=>m.winner).length}
 function clearLog(){logs=[];renderLog();toast('Log limpo','info')}
 function copyFullLog(){navigator.clipboard.writeText(logs.join('\n')).then(()=>toast('Log copiado','success'))}
