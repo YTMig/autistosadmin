@@ -66,6 +66,13 @@ ul{list-style:none}li{padding:4px 0;border-bottom:1px solid var(--line);cursor:p
       <h2>Narrativa ao vivo</h2>
       <div class="row"><input id="msg" class="grow" placeholder="Mensagem para a Tela"><button id="send" class="go">Enviar</button></div>
       <div class="row" id="presets"></div>
+      <h2 class="row">Voz da Tela</h2>
+      <div id="telaStatus"></div>
+      <div class="row"><button id="ttsOn"></button><select id="ttsVoice" class="grow" aria-label="Voz"></select></div>
+      <div class="row">Velocidade <input type="range" id="ttsRate" class="grow" min="0.6" max="1.6" step="0.1"></div>
+      <div class="row">Tom <input type="range" id="ttsPitch" class="grow" min="0.5" max="1.5" step="0.1"></div>
+      <div class="row">Volume <input type="range" id="ttsVol" class="grow" min="0" max="1" step="0.1"></div>
+      <div class="row"><button id="sayTest">Testar voz</button><button id="sayAgain">Repetir mensagem</button><button id="hush">Calar</button></div>
       <ul id="hist"></ul>
     </section>
     <section>
@@ -126,7 +133,7 @@ const PRESETS={
  'Pepsi':'🥤 Intervalo oficial: alguém sacou uma Pepsi.'
 };
 const SFX={hit:'💥 Soco',boom:'💣 Explosão',powerup:'⚡ Henshin',ko:'🔔 K.O.',fanfare:'🏆 Vitória',glitch:'📺 Glitch/AM'};
-const fresh=()=>({w:{},message:'Quartas de Final: aguardando início...',hist:[],fight:null,queue:[],roles:{},players:[],room:DEFAULT_ID,vol:.6});
+const fresh=()=>({w:{},message:'Quartas de Final: aguardando início...',hist:[],fight:null,queue:[],roles:{},players:[],tts:{on:true,voice:'',rate:1,pitch:1,vol:1},tela:null,room:DEFAULT_ID,vol:.6});
 
 let S=fresh(), peer=null, conns=[], timer=null, tries=0, opened=false, ac=null, logs=[];
 try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
@@ -136,6 +143,7 @@ if(S.fight&&!S.fight.hp) S.fight=null;
 S.queue=S.queue||[];
 S.roles=S.roles||{};
 S.players=[];
+S.tela=null;
 
 function log(t){
   logs.push(`[${new Date().toLocaleTimeString('pt-BR')}] ${t}`);
@@ -171,7 +179,7 @@ function note(t){log(t);status()}
 
 function start(){
   clearTimeout(timer); timer=null; opened=false;
-  const old=peer; peer=null; conns=[]; host=null; if(!CO) S.players=[];
+  const old=peer; peer=null; conns=[]; host=null; if(!CO){S.players=[];S.tela=null}
   if(old) old.destroy();
   if(!window.Peer) return note('PeerJS não carregou. Verifique internet/bloqueador e recarregue.');
   let p;
@@ -192,17 +200,22 @@ function start(){
     c.on('open',()=>{
       c.last=Date.now();
       conns.push(c);
+      send({type:'tts',cfg:S.tts},c);
       send(stateMsg(),c);
       send({type:'arena',fight:S.fight},c);
       note('Peer conectado');
     });
     c.on('data',d=>{
       c.last=Date.now();
+      if(d&&d.type==='tela'&&Array.isArray(d.voices)){
+        c.tela={ready:!!d.ready,tts:!!d.tts,voices:d.voices.slice(0,30).map(v=>({id:String(v.id),name:String(v.name)}))};
+        return refresh();
+      }
       if(d&&d.type==='hello') return join(c,d);
       if(d&&d.type==='action') return receive(c,d);
       if(!d||d.type!=='co'||d.key!==SENHA)return;
       c.admin=true;
-      if(d.S&&d.S.w&&Array.isArray(d.S.hist)){Object.assign(S,d.S,{players:S.players});publish()}
+      if(d.S&&d.S.w&&Array.isArray(d.S.hist)){Object.assign(S,d.S,{players:S.players,tela:S.tela});publish()}
       else if(d.data){if(d.data.type==='sfx')play(d.data.name);send(d.data)}
       else syncCo();
     });
@@ -210,7 +223,7 @@ function start(){
     c.on('error',e=>note('Erro no peer: '+e.message));
   });
 }
-const shared=()=>({w:S.w,message:S.message,hist:S.hist,fight:S.fight,queue:S.queue,roles:S.roles,players:S.players});
+const shared=()=>({w:S.w,message:S.message,hist:S.hist,fight:S.fight,queue:S.queue,roles:S.roles,players:S.players,tts:S.tts,tela:S.tela});
 function toHost(extra){
   if(!host||!host.open) return note('Sem conexão com o host: ação não enviada');
   host.send({type:'co',key:SENHA,...extra});
@@ -252,7 +265,7 @@ function publish(msg){
   syncRoles();
   render(); save();
   if(CO) return toHost({S:shared()});
-  send(stateMsg()); send({type:'arena',fight:S.fight}); sendRoles(); syncCo();
+  send({type:'tts',cfg:S.tts}); send(stateMsg()); send({type:'arena',fight:S.fight}); sendRoles(); syncCo();
 }
 function sendMsg(){
   const t=$('msg').value.trim();
@@ -266,7 +279,20 @@ function setWinner(m,name){
   publish(m.id==='F'?`👑 ${name} é o CAMPEÃO do torneio!`:`🏆 ${name} venceu ${m.id}!`);
   sfx('fanfare');
 }
+function renderVoice(){
+  const t=S.tela, sel=$('ttsVoice');
+  $('telaStatus').textContent=t?`${t.total} Tela(s) conectada(s), ${t.ready} com voz liberada`:'Nenhuma Tela conectada';
+  $('ttsOn').textContent=S.tts.on?'🗣️ Voz ON':'🔇 Voz OFF';
+  sel.textContent='';
+  sel.add(new Option('Voz padrão (pt-BR)',''));
+  (t?t.voices:[]).forEach(v=>sel.add(new Option(v.name,v.id)));
+  sel.value=S.tts.voice;
+  if(sel.selectedIndex<0) sel.value='';
+  $('ttsRate').value=S.tts.rate; $('ttsPitch').value=S.tts.pitch; $('ttsVol').value=S.tts.vol;
+}
+function setTts(change){S.tts={...S.tts,...change};publish()}
 function render(){
+  renderVoice();
   renderPlayers();
   renderCombat();
   const all=bracket(), box=$('bracket');
@@ -338,6 +364,8 @@ function sendRoles(){conns.filter(c=>c.open&&c.player).forEach(c=>c.send({type:'
 function refresh(){
   if(CO)return;
   S.players=conns.filter(c=>c.open&&c.player).map(c=>({...c.player,peer:c.peer}));
+  const telas=conns.filter(c=>c.open&&c.tela).map(c=>c.tela);
+  S.tela=telas.length?{total:telas.length,ready:telas.filter(t=>t.ready&&t.tts).length,voices:telas.flatMap(t=>t.voices).filter((v,i,a)=>a.findIndex(x=>x.id===v.id)===i)}:null;
   publish();
 }
 function join(c,d){
@@ -474,6 +502,14 @@ function login(){
 $('logout').onclick=()=>{setAuth('',0); location.reload()};
 $('enter').onclick=login;
 $('pass').onkeydown=e=>{if(e.key==='Enter')login()};
+$('ttsOn').onclick=()=>setTts({on:!S.tts.on});
+$('ttsVoice').onchange=e=>setTts({voice:e.target.value});
+$('ttsRate').onchange=e=>setTts({rate:+e.target.value});
+$('ttsPitch').onchange=e=>setTts({pitch:+e.target.value});
+$('ttsVol').onchange=e=>setTts({vol:+e.target.value});
+$('sayTest').onclick=()=>send({type:'say',text:'Narração da arena ativada.'});
+$('sayAgain').onclick=()=>send({type:'say',text:S.message});
+$('hush').onclick=()=>send({type:'hush'});
 $('send').onclick=sendMsg;
 $('msg').onkeydown=e=>{if(e.key==='Enter')sendMsg()};
 Object.entries(PRESETS).forEach(([n,t])=>$('presets').append(el('button',n,()=>publish(t))));
@@ -513,7 +549,7 @@ $('file').onchange=async e=>{
   try{
     const d=JSON.parse(await e.target.files[0].text());
     if(!d||typeof d.w!=='object'||!d.w||!Array.isArray(d.hist)) throw Error('formato inválido');
-    S={...fresh(),...d,room:S.room,players:S.players};
+    S={...fresh(),...d,room:S.room,players:S.players,tela:S.tela};
     $('vol').value=S.vol;
     publish();
   }catch(err){alert('Falha ao importar: '+err.message)}
@@ -521,7 +557,7 @@ $('file').onchange=async e=>{
 };
 $('reset').onclick=()=>{
   if(!confirm('Resetar chave e histórico?'))return;
-  S={...fresh(),room:S.room,vol:S.vol,players:S.players};
+  S={...fresh(),room:S.room,vol:S.vol,players:S.players,tts:S.tts,tela:S.tela};
   publish();
 };
 setInterval(()=>{if(CO)return;
