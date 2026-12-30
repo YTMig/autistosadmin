@@ -146,13 +146,8 @@
 <div id="login">
   <div class="login-card">
     <div class="login-header"><div class="login-icon" aria-hidden="true">⚔</div><h1>Autistos Adventure 2</h1><p>Painel de Controle — Temporada 3</p></div>
-    <form id="loginForm" onsubmit="return false;">
-      <div class="form-group"><label for="pass">Senha de acesso</label><input type="password" id="pass" placeholder="Digite a senha" autocomplete="current-password" required></div>
-      <div class="checkbox-row"><input type="checkbox" id="remember"><label for="remember">Lembrar neste navegador (7 dias)</label></div>
-      <button class="btn btn-primary btn-full" id="enterBtn">Entrar</button>
-      <p class="error-msg" id="err"></p>
-    </form>
-    <p class="login-hint">⚠️ Site estático (GitHub Pages): senha e cookie no front-end são apenas conveniência, não segurança criptográfica.</p>
+    <button class="btn btn-primary btn-full" id="enterBtn">Abrir Painel Admin</button>
+    <p class="login-hint">⚠️ Acesso direto sem senha — somente para uso na call.</p>
   </div>
 </div>
 
@@ -265,7 +260,7 @@
 
 <script>
 /* ==================== CONSTANTS ==================== */
-const DEFAULT_ID='autistosadventure-migph',STORAGE_KEY='aa2-t3-admin',COOKIE_NAME='aa_admin_auth',SENHA='admin123',TBD='A definir';
+const DEFAULT_ID='autistosadventure-migph',STORAGE_KEY='aa2-t3-admin',TBD='A definir';
 const QUARTAS=[['Q1','Pedrin','Kasane Teto'],['Q2','Steve','Knuckles'],['Q3','Henrique','Otávio'],['Q4','Pedro 2','Susie']];
 const PRESETS={'Hazard Trigger':'⚠️ HAZARD TRIGGER ativado! O Build Driver está fora de controle!','Bonzi Buddy':'🦍 Bonzi Buddy invadiu a transmissão. Protegent não respondeu.','Sonic.exe':'👁️ O sinal corrompeu... Sonic.exe está assistindo a luta.','Culto de Felca':'🕯️ O culto de Felca começou a se reunir nas arquibancadas.','Backrooms':'🟨 A máfia de Benício abriu uma passagem para as Backrooms.','Contato TTT':'📡 Contato recebido: TUNG TUNG TUNG SAHUR.','Missão 1971':'⏳ Arquivo desbloqueado: a missão em 1971.','Evolt':'🐍 Evol Driver detectado. A cadeia de possessões de Evolt continua...','Pedro 3':'🧬 Fusão instável detectada: PEDRO 3?!','Sclash Driver':'🧪 Sclash Driver! Twin Breaker pronto para o impacto.','Hyper Decadriver':'🌀 HYPER DECADRIVER: Henshin!','Aura/Ego':'✨ A Aura colidiu com o Ego. A arena está tremendo.','AM 25%':'🔴 AM continua vivo. Integridade: 25%.','Pepsi':'🥤 Intervalo oficial: alguém sacou uma Pepsi.'};
 const SFX_LIST={hit:{label:'💥 Soco'},boom:{label:'💣 Explosão'},powerup:{label:'⚡ Henshin'},ko:{label:'🔔 K.O.'},fanfare:{label:'🏆 Vitória'},glitch:{label:'📺 Glitch/AM'}};
@@ -286,13 +281,8 @@ function log(t){const e=`[${new Date().toLocaleTimeString('pt-BR')}] ${t}`;logs.
 function renderLog(){const d=$('diagLog');if(d)d.textContent=logs.join('\n');const f=$('fullLog');if(f)f.textContent=logs.join('\n')}
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(S))}catch(e){log('Erro ao salvar: '+e.message)}}
 
-/* ==================== COOKIE AUTH ==================== */
-const TOKEN=btoa(SENHA);
-function setAuth(v,m){document.cookie=`${COOKIE_NAME}=${v}; Path=/; SameSite=Lax${m===undefined?'':'; Max-Age='+m}`}
-function hasAuth(){return document.cookie.split('; ').includes(`${COOKIE_NAME}=${TOKEN}`)}
 function openPanel(){$('login').hidden=!0;$('app').hidden=!1;$('roomInput').value=S.room;$('globalVol').value=S.vol;updateGlobalVolLabel(S.vol);renderAll();save();startPeer()}
-function doLogin(){if($('pass').value!==SENHA)return $('err').textContent='Senha incorreta.';setAuth(TOKEN,$('remember').checked?7*86400:undefined);openPanel()}
-$('enterBtn').onclick=doLogin;$('pass').onkeydown=e=>{if(e.key==='Enter')doLogin()};$('logout').onclick=()=>{setAuth('',0);location.reload()};
+$('enterBtn').onclick=openPanel;
 
 /* ==================== PEERJS ==================== */
 function startPeer(){clearTimeout(timer);timer=null;opened=!1;const o=peer;peer=null;conns=[];host=null;if(o)o.destroy();if(!window.Peer)return log('PeerJS não carregou. Verifique internet/bloqueador e recarregue.');
@@ -419,7 +409,7 @@ $('confirmActionBtn').onclick=()=>{if(confirmCallback)confirmCallback();closeCon
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 
 /* ==================== INIT ==================== */
-if(hasAuth())openPanel()
+openPanel()
 setInterval(()=>{if(CO)return;conns.forEach(c=>{if(c.player&&Date.now()-c.last>15000){c.player=null;c.close();refreshAll()}else if(c.open)c.send({type:'ping'})})},4000)
 addEventListener('beforeunload',()=>{if(peer)peer.destroy()})
 addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(e.key==='Escape'){closeConfirmModal();$('sidebar').classList.remove('open');$('sidebarOverlay').classList.remove('visible')}})
